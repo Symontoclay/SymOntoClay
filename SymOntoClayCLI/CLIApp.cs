@@ -138,7 +138,7 @@ namespace SymOntoClay.CLI
 
         private void PrintAboutWrongCommandLine(CLICommand command)
         {
-            ConsoleWrapper.WriteError("Unknown command!");
+            AnsiConsole.MarkupLine("[red]Unknown command![/]");
         }
 
         private void PrintHelp()

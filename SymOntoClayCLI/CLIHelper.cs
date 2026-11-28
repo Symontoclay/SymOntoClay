@@ -55,5 +55,31 @@ namespace SymOntoClay.CLI
         {
             CliHelpPrinter.PrintHelp(readmePath);
         }
+
+        public static void WaitForExit(string message = "Press any key to exit...", bool addEmptyLine = true)
+        {
+            // 1. Check whether the Spectre.Console profile supports interactivity
+            // and whether standard input has been redirected
+            if (!AnsiConsole.Profile.Capabilities.Interactive || Console.IsInputRedirected)
+            {
+                return;
+            }
+
+            try
+            {
+                if (addEmptyLine)
+                {
+                    AnsiConsole.WriteLine();
+                }
+
+                // Use dim — it adapts to the current terminal theme better than a hard color
+                AnsiConsole.MarkupLine($"[dim italic]{Markup.Escape(message)}[/]");
+                Console.ReadKey(intercept: true);
+            }
+            catch (InvalidOperationException)
+            {
+                // On the off chance that the process loses its console handle right before the ReadKey call
+            }
+        }
     }
 }

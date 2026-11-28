@@ -133,8 +133,7 @@ namespace SymOntoClay.CLI
 
         private void PrintHowToExitAndWait()
         {
-            AnsiConsole.MarkupLine("[grey]Press any key for exit.[/]");
-            Console.ReadKey();
+            CLIHelper.WaitForExit("Press any key to exit...");
         }
 
         private void PrintAboutWrongCommandLine(CLICommand command)

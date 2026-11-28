@@ -43,13 +43,13 @@ using System.Threading;
 
 namespace SymOntoClay.CLI
 {
-    public class CLIRunHandler : IDisposable
+    public class SimpleCLIRunHandler : IDisposable
     {
 #if DEBUG
         private static readonly NLog.ILogger _globalLogger = NLog.LogManager.GetCurrentClassLogger();
 #endif
 
-        public CLIRunHandler(AppSettings appSettings)
+        public SimpleCLIRunHandler(AppSettings appSettings)
         {
             _appSettings = appSettings;
         }

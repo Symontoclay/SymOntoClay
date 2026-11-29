@@ -84,7 +84,7 @@ namespace SymOntoClay.CLI
                         }
                         else
                         {
-                            using var handler = new CLIRunHandler();
+                            using var handler = new CLIRunHandler(appSettings);
                             handler.Run(command);
                         }
 

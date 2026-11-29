@@ -369,6 +369,7 @@ namespace SymOntoClay.CLI
             };
         }
 
+        /// <inheritdoc/>
         public void Dispose()
         {
             _cancellationTokenSourceContext?.Cancel();

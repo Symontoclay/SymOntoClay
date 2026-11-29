@@ -2,7 +2,12 @@
 
 namespace SymOntoClay.CLI
 {
-    protected class BaseCLIRunHandler: Disposable
+    public class BaseCLIRunHandler: Disposable
     {
+        /// <inheritdoc/>
+        protected override void OnDisposing()
+        {
+            base.OnDisposing();
+        }
     }
 }

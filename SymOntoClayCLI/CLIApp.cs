@@ -77,8 +77,17 @@ namespace SymOntoClay.CLI
 
                 case KindOfCLICommand.Run:
                     {
-                        using var handler = new SimpleCLIRunHandler(appSettings);
-                        handler.Run(command);
+                        if(command.NoLogo)
+                        {
+                            using var handler = new SimpleCLIRunHandler(appSettings);
+                            handler.Run(command);
+                        }
+                        else
+                        {
+                            using var handler = new CLIRunHandler();
+                            handler.Run(command);
+                        }
+
                         return;
                     }
 

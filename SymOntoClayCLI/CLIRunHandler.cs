@@ -25,7 +25,7 @@ using System.Threading;
 
 namespace SymOntoClay.CLI
 {
-    public class CLIRunHandler : IDisposable, IPlatformLogger
+    public class CLIRunHandler : BaseCLIRunHandler, IPlatformLogger
     {
 #if DEBUG
         private static readonly NLog.ILogger _globalLogger = NLog.LogManager.GetCurrentClassLogger();

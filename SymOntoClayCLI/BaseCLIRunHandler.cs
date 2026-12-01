@@ -1,13 +1,301 @@
-﻿using SymOntoClay.Common.Disposing;
+﻿using SymOntoClay.Common;
+using SymOntoClay.Common.Cancellation;
+using SymOntoClay.Common.Disposing;
+using SymOntoClay.Core;
+using SymOntoClay.Core.Internal.CodeModel;
+using SymOntoClay.DefaultCLIEnvironment;
+using SymOntoClay.Monitor.Common;
+using SymOntoClay.NLP;
+using SymOntoClay.ProjectFiles;
+using SymOntoClay.SoundBuses;
+using SymOntoClay.StandardFacts;
+using SymOntoClay.Threading;
+using SymOntoClay.UnityAsset.Core;
+using SymOntoClay.UnityAsset.Core.World;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
 
 namespace SymOntoClay.CLI
 {
     public class BaseCLIRunHandler: Disposable
     {
+#if DEBUG
+        protected static readonly NLog.ILogger _globalLogger = NLog.LogManager.GetCurrentClassLogger();
+#endif
+
+        protected BaseCLIRunHandler(AppSettings appSettings)
+        {
+            _appSettings = appSettings;
+        }
+
+        private AppSettings _appSettings;
+
+        private IWorld _world;
+
+        private CancellationTokenSourceContext _cancellationTokenSourceContext;
+
+        private string _imagesDir;
+
+        private IMonitorLogger _npcLogger;
+
+        protected void CreateWorld(CLICommand command, CancellationTokenSource cts, IPlatformLogger platformLogger)
+        {
+#if DEBUG
+            _globalLogger.Info($"command.InputDir = {command.InputDir}");
+            _globalLogger.Info($"command.InputFile = {command.InputFile}");
+            _globalLogger.Info($"_appSettings.ImagesDir = {_appSettings.ImagesDir}");
+#endif
+
+            var worldSpaceFilesSearcherOptions = new WorldSpaceFilesSearcherOptions()
+            {
+                InputDir = command.InputDir,
+                InputFile = command.InputFile,
+                AppName = @"SymOntoClay\CLI"
+            };
+
+            var targetFiles = WorldSpaceFilesSearcher.Run(worldSpaceFilesSearcherOptions);
+
+#if DEBUG
+            _globalLogger.Info($"targetFiles.ImagesRootDir = {targetFiles.ImagesRootDir}");
+#endif
+
+            _cancellationTokenSourceContext = new CancellationTokenSourceContext(cts);
+
+            var invokingInMainThread = DefaultInvokerInMainThreadFactory.Create(_cancellationTokenSourceContext);
+
+            var settings = new WorldSettings();
+
+            settings.CancellationContext = _cancellationTokenSourceContext;
+
+            settings.EnableAutoloadingConvertors = true;
+
+            settings.LibsDirs = new List<string>() { targetFiles.SharedLibsDir, targetFiles.LibsDir };
+
+            if (_appSettings.ImagesDir == null)
+            {
+                _imagesDir = targetFiles.ImagesRootDir;
+            }
+            else
+            {
+                _imagesDir = EVPath.Normalize(_appSettings.ImagesDir);
+            }
+
+            settings.ImagesRootDir = _imagesDir;
+
+#if DEBUG
+            _globalLogger.Info($"_imagesDir = {_imagesDir}");
+            _globalLogger.Info($"settings.ImagesRootDir = {settings.ImagesRootDir}");
+#endif
+
+            settings.TmpDir = targetFiles.TmpDir;
+
+            settings.HostFile = targetFiles.WorldFile;
+
+            settings.InvokerInMainThread = invokingInMainThread;
+
+            settings.StandardFactsBuilder = new StandardFactsBuilder();
+
+            settings.SoundBus = new SimpleSoundBus(new SimpleSoundBusSettings
+            {
+                CancellationContext = _cancellationTokenSourceContext,
+                ThreadingSettings = ConfigureSoundBusThreadingSettings()
+            });
+
+            if (command.UseNLP)
+            {
+                var nlpConverterProviderSettings = new NLPConverterProviderSettings();
+
+                var socAssembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(p => p.GetName().Name == "soc").Location;
+
+                var assemblyPath = (new FileInfo(socAssembly)).DirectoryName;
+
+                var mainDictPath = Path.Combine(assemblyPath, "Dicts", "BigMainDictionary.dict");
+
+                nlpConverterProviderSettings.DictsPaths = new List<string>() { mainDictPath };
+
+                nlpConverterProviderSettings.CreationStrategy = CreationStrategy.Singleton;
+
+                var nlpConverterProvider = new NLPConverterProvider(nlpConverterProviderSettings);
+
+                settings.NLPConverterProvider = nlpConverterProvider;
+            }
+
+            var monitorMessagesDir = Path.Combine(Environment.GetEnvironmentVariable("APPDATA"), "SymOntoClay", "CLI", "NpcMonitorMessages");
+
+            settings.Monitor = new SymOntoClay.Monitor.Monitor(new Monitor.MonitorSettings()
+            {
+                MessagesDir = monitorMessagesDir,
+                PlatformLoggers = new List<IPlatformLogger>() { platformLogger },
+                Enable = true
+            });
+
+            settings.WorldThreadingSettings = ConfigureWorldThreadingSettings();
+
+            var humanoidNpcThreadingSettings = ConfigureHumanoidNpcThreadingSettings();
+
+            settings.HumanoidNpcDefaultThreadingSettings = humanoidNpcThreadingSettings;
+            settings.PlayerDefaultThreadingSettings = ConfigurePlayerDefaultThreadingSettings();
+            settings.GameObjectDefaultThreadingSettings = ConfigureGameObjectDefaultThreadingSettings();
+            settings.PlaceDefaultThreadingSettings = ConfigurePlaceDefaultThreadingSettings();
+
+            var instance = new WorldCore(settings);
+            world = instance;
+
+            var platformListener = this;
+
+            var npcSettings = new HumanoidNPCSettings();
+            npcSettings.Id = "#020ED339-6313-459A-900D-92F809CEBDC5";
+            npcSettings.LogicFile = targetFiles.LogicFile;
+            npcSettings.HostListener = platformListener;
+            npcSettings.PlatformSupport = new PlatformSupportCLIStub();
+
+            npcSettings.ThreadingSettings = humanoidNpcThreadingSettings;
+
+            var npc = instance.GetHumanoidNPC(npcSettings);
+
+            instance.Start();
+
+            _npcLogger = npc.Logger;
+        }
+
         /// <inheritdoc/>
         protected override void OnDisposing()
         {
+            _world?.Dispose();
+            _cancellationTokenSourceContext?.Dispose();
+
             base.OnDisposing();
+        }
+
+        protected override ThreadingSettings ConfigureWorldThreadingSettings()
+        {
+            return new ThreadingSettings
+            {
+                AsyncEvents = new CustomThreadPoolSettings
+                {
+                    MaxThreadsCount = 10,
+                    MinThreadsCount = 1
+                },
+                CodeExecution = new CustomThreadPoolSettings
+                {
+                    MaxThreadsCount = 10,
+                    MinThreadsCount = 1
+                },
+                GarbageCollection = new CustomThreadPoolSettings()
+                {
+                    MaxThreadsCount = 100,
+                    MinThreadsCount = 1
+                }
+            };
+        }
+
+        protected override ThreadingSettings ConfigureHumanoidNpcThreadingSettings()
+        {
+            return new ThreadingSettings
+            {
+                AsyncEvents = new CustomThreadPoolSettings
+                {
+                    MaxThreadsCount = 100,
+                    MinThreadsCount = 50
+                },
+                CodeExecution = new CustomThreadPoolSettings
+                {
+                    MaxThreadsCount = 100,
+                    MinThreadsCount = 50
+                },
+                GarbageCollection = new CustomThreadPoolSettings()
+                {
+                    MaxThreadsCount = 100,
+                    MinThreadsCount = 5
+                }
+            };
+        }
+
+        protected override ThreadingSettings ConfigurePlayerDefaultThreadingSettings()
+        {
+            return new ThreadingSettings
+            {
+                AsyncEvents = new CustomThreadPoolSettings
+                {
+                    MaxThreadsCount = 5,
+                    MinThreadsCount = 1
+                },
+                CodeExecution = new CustomThreadPoolSettings
+                {
+                    MaxThreadsCount = 5,
+                    MinThreadsCount = 1
+                },
+                GarbageCollection = new CustomThreadPoolSettings()
+                {
+                    MaxThreadsCount = 100,
+                    MinThreadsCount = 1
+                }
+            };
+        }
+
+        protected override ThreadingSettings ConfigureGameObjectDefaultThreadingSettings()
+        {
+            return new ThreadingSettings
+            {
+                AsyncEvents = new CustomThreadPoolSettings
+                {
+                    MaxThreadsCount = 5,
+                    MinThreadsCount = 1
+                },
+                CodeExecution = new CustomThreadPoolSettings
+                {
+                    MaxThreadsCount = 5,
+                    MinThreadsCount = 1
+                },
+                GarbageCollection = new CustomThreadPoolSettings()
+                {
+                    MaxThreadsCount = 100,
+                    MinThreadsCount = 1
+                }
+            };
+        }
+
+        protected override ThreadingSettings ConfigurePlaceDefaultThreadingSettings()
+        {
+            return new ThreadingSettings
+            {
+                AsyncEvents = new CustomThreadPoolSettings
+                {
+                    MaxThreadsCount = 5,
+                    MinThreadsCount = 1
+                },
+                CodeExecution = new CustomThreadPoolSettings
+                {
+                    MaxThreadsCount = 5,
+                    MinThreadsCount = 1
+                },
+                GarbageCollection = new CustomThreadPoolSettings()
+                {
+                    MaxThreadsCount = 100,
+                    MinThreadsCount = 1
+                }
+            };
+        }
+
+        protected override CustomThreadPoolSettings ConfigureSoundBusThreadingSettings()
+        {
+            return new CustomThreadPoolSettings
+            {
+                MaxThreadsCount = 100,
+                MinThreadsCount = 1
+            };
+        }
+
+        protected override CustomThreadPoolSettings ConfigureMonitorThreadingSettings()
+        {
+            return new CustomThreadPoolSettings
+            {
+                MaxThreadsCount = 100,
+                MinThreadsCount = 10
+            };
         }
     }
 }

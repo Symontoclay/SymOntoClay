@@ -45,22 +45,10 @@ namespace SymOntoClay.CLI
 {
     public class SimpleCLIRunHandler : BaseCLIRunHandler
     {
-#if DEBUG
-        private static readonly NLog.ILogger _globalLogger = NLog.LogManager.GetCurrentClassLogger();
-#endif
-
         public SimpleCLIRunHandler(AppSettings appSettings)
+            : base(appSettings)
         {
-            _appSettings = appSettings;
         }
-
-        private AppSettings _appSettings;
-
-        private IWorld world;
-
-        private CancellationTokenSourceContext _cancellationTokenSourceContext;
-
-        private string _imagesDir;
 
         public void Run(CLICommand command)
         {
@@ -241,140 +229,14 @@ namespace SymOntoClay.CLI
 
         private IMonitorLogger _npcLogger;
 
-        private ThreadingSettings ConfigureWorldThreadingSettings()
-        {
-            return new ThreadingSettings
-            {
-                AsyncEvents = new CustomThreadPoolSettings
-                {
-                    MaxThreadsCount = 10,
-                    MinThreadsCount = 1
-                },
-                CodeExecution = new CustomThreadPoolSettings
-                {
-                    MaxThreadsCount = 10,
-                    MinThreadsCount = 1
-                },
-                GarbageCollection = new CustomThreadPoolSettings()
-                {
-                    MaxThreadsCount = 100,
-                    MinThreadsCount = 1
-                }
-            };
-        }
-
-        private ThreadingSettings ConfigureHumanoidNpcThreadingSettings()
-        {
-            return new ThreadingSettings
-            {
-                AsyncEvents = new CustomThreadPoolSettings
-                {
-                    MaxThreadsCount = 100,
-                    MinThreadsCount = 50
-                },
-                CodeExecution = new CustomThreadPoolSettings
-                {
-                    MaxThreadsCount = 100,
-                    MinThreadsCount = 50
-                },
-                GarbageCollection = new CustomThreadPoolSettings()
-                {
-                    MaxThreadsCount = 100,
-                    MinThreadsCount = 5
-                }
-            };
-        }
-
-        private ThreadingSettings ConfigurePlayerDefaultThreadingSettings()
-        {
-            return new ThreadingSettings
-            {
-                AsyncEvents = new CustomThreadPoolSettings
-                {
-                    MaxThreadsCount = 5,
-                    MinThreadsCount = 1
-                },
-                CodeExecution = new CustomThreadPoolSettings
-                {
-                    MaxThreadsCount = 5,
-                    MinThreadsCount = 1
-                },
-                GarbageCollection = new CustomThreadPoolSettings()
-                {
-                    MaxThreadsCount = 100,
-                    MinThreadsCount = 1
-                }
-            };
-        }
-
-        private ThreadingSettings ConfigureGameObjectDefaultThreadingSettings()
-        {
-            return new ThreadingSettings
-            {
-                AsyncEvents = new CustomThreadPoolSettings
-                {
-                    MaxThreadsCount = 5,
-                    MinThreadsCount = 1
-                },
-                CodeExecution = new CustomThreadPoolSettings
-                {
-                    MaxThreadsCount = 5,
-                    MinThreadsCount = 1
-                },
-                GarbageCollection = new CustomThreadPoolSettings()
-                {
-                    MaxThreadsCount = 100,
-                    MinThreadsCount = 1
-                }
-            };
-        }
-
-        private ThreadingSettings ConfigurePlaceDefaultThreadingSettings()
-        {
-            return new ThreadingSettings
-            {
-                AsyncEvents = new CustomThreadPoolSettings
-                {
-                    MaxThreadsCount = 5,
-                    MinThreadsCount = 1
-                },
-                CodeExecution = new CustomThreadPoolSettings
-                {
-                    MaxThreadsCount = 5,
-                    MinThreadsCount = 1
-                },
-                GarbageCollection = new CustomThreadPoolSettings()
-                {
-                    MaxThreadsCount = 100,
-                    MinThreadsCount = 1
-                }
-            };
-        }
-
-        private CustomThreadPoolSettings ConfigureSoundBusThreadingSettings()
-        {
-            return new CustomThreadPoolSettings
-            {
-                MaxThreadsCount = 100,
-                MinThreadsCount = 1
-            };
-        }
-
-        private CustomThreadPoolSettings ConfigureMonitorThreadingSettings()
-        {
-            return new CustomThreadPoolSettings
-            {
-                MaxThreadsCount = 100,
-                MinThreadsCount = 10
-            };
-        }
-
         /// <inheritdoc/>
-        public void Dispose()
+        protected override void OnDisposing()
         {
             _cancellationTokenSourceContext?.Cancel();
             world?.Dispose();
             _cancellationTokenSourceContext?.Dispose();
+
+            base.OnDisposing();
         }
 
         [DebuggerHidden]

@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 
 namespace SymOntoClay.CLI
@@ -296,6 +297,14 @@ namespace SymOntoClay.CLI
                 MaxThreadsCount = 100,
                 MinThreadsCount = 10
             };
+        }
+
+        protected void Info(string messagePointId, string message,
+            [CallerMemberName] string memberName = "",
+            [CallerFilePath] string sourceFilePath = "",
+            [CallerLineNumber] int sourceLineNumber = 0)
+        {
+            _npcLogger.Info(messagePointId, message, memberName, sourceFilePath, sourceLineNumber);
         }
     }
 }

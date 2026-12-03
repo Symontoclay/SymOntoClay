@@ -50,6 +50,8 @@ namespace SymOntoClay.CLI
         {
         }
 
+        private readonly CancellationTokenSource _cts = new CancellationTokenSource();
+
         public void Run(CLICommand command)
         {
             if(!command.NoLogo)
@@ -57,122 +59,7 @@ namespace SymOntoClay.CLI
                 ConsoleWrapper.WriteText($"Loading {command.InputFile}...");
             }
 
-#if DEBUG
-            _globalLogger.Info($"command.InputDir = {command.InputDir}");
-            _globalLogger.Info($"command.InputFile = {command.InputFile}");
-            _globalLogger.Info($"_appSettings.ImagesDir = {_appSettings.ImagesDir}");
-#endif
-
-            var worldSpaceFilesSearcherOptions = new WorldSpaceFilesSearcherOptions()
-            {
-                InputDir = command.InputDir,
-                InputFile = command.InputFile,
-                AppName = @"SymOntoClay\CLI"
-            };
-
-            var targetFiles = WorldSpaceFilesSearcher.Run(worldSpaceFilesSearcherOptions);
-
-#if DEBUG
-            _globalLogger.Info($"targetFiles.ImagesRootDir = {targetFiles.ImagesRootDir}");
-#endif
-
-            _cancellationTokenSourceContext = new CancellationTokenSourceContext();
-
-            var invokingInMainThread = DefaultInvokerInMainThreadFactory.Create(_cancellationTokenSourceContext);
-
-            var settings = new WorldSettings();
-
-            settings.CancellationContext = _cancellationTokenSourceContext;
-
-            settings.EnableAutoloadingConvertors = true;
-
-            settings.LibsDirs = new List<string>() { targetFiles.SharedLibsDir, targetFiles.LibsDir };
-
-            if(_appSettings.ImagesDir == null)
-            {
-                _imagesDir = targetFiles.ImagesRootDir;
-            }
-            else
-            {
-                _imagesDir = EVPath.Normalize(_appSettings.ImagesDir);
-            }
-
-            settings.ImagesRootDir = _imagesDir;
-
-#if DEBUG
-            _globalLogger.Info($"_imagesDir = {_imagesDir}");
-            _globalLogger.Info($"settings.ImagesRootDir = {settings.ImagesRootDir}");
-#endif
-
-            settings.TmpDir = targetFiles.TmpDir;
-
-            settings.HostFile = targetFiles.WorldFile;
-
-            settings.InvokerInMainThread = invokingInMainThread;
-
-            settings.StandardFactsBuilder = new StandardFactsBuilder();
-
-            settings.SoundBus = new SimpleSoundBus(new SimpleSoundBusSettings
-            {
-                CancellationContext = _cancellationTokenSourceContext,
-                ThreadingSettings = ConfigureSoundBusThreadingSettings()
-            });
-
-            if(command.UseNLP)
-            {
-                var nlpConverterProviderSettings = new NLPConverterProviderSettings();
-
-                var socAssembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(p => p.GetName().Name == "soc").Location;
-
-                var assemblyPath = (new FileInfo(socAssembly)).DirectoryName;
-
-                var mainDictPath = Path.Combine(assemblyPath, "Dicts", "BigMainDictionary.dict");
-
-                nlpConverterProviderSettings.DictsPaths = new List<string>() { mainDictPath };
-
-                nlpConverterProviderSettings.CreationStrategy = CreationStrategy.Singleton;
-
-                var nlpConverterProvider = new NLPConverterProvider(nlpConverterProviderSettings);
-
-                settings.NLPConverterProvider = nlpConverterProvider;
-            }
-
-            var monitorMessagesDir = Path.Combine(Environment.GetEnvironmentVariable("APPDATA"), "SymOntoClay", "CLI", "NpcMonitorMessages");
-
-            settings.Monitor = new SymOntoClay.Monitor.Monitor(new Monitor.MonitorSettings()
-            {
-                MessagesDir = monitorMessagesDir,
-                PlatformLoggers = new List<IPlatformLogger>() { new CLIPlatformLogger() },
-                Enable = true
-            });
-
-            settings.WorldThreadingSettings = ConfigureWorldThreadingSettings();
-
-            var humanoidNpcThreadingSettings = ConfigureHumanoidNpcThreadingSettings();
-
-            settings.HumanoidNpcDefaultThreadingSettings = humanoidNpcThreadingSettings;
-            settings.PlayerDefaultThreadingSettings = ConfigurePlayerDefaultThreadingSettings();
-            settings.GameObjectDefaultThreadingSettings = ConfigureGameObjectDefaultThreadingSettings();
-            settings.PlaceDefaultThreadingSettings = ConfigurePlaceDefaultThreadingSettings();
-
-            var instance = new WorldCore(settings);
-            world = instance;
-
-            var platformListener = this;
-
-            var npcSettings = new HumanoidNPCSettings();
-            npcSettings.Id = "#020ED339-6313-459A-900D-92F809CEBDC5";
-            npcSettings.LogicFile = targetFiles.LogicFile;
-            npcSettings.HostListener = platformListener;
-            npcSettings.PlatformSupport = new PlatformSupportCLIStub();
-
-            npcSettings.ThreadingSettings = humanoidNpcThreadingSettings;
-
-            var npc = instance.GetHumanoidNPC(npcSettings);
-
-            instance.Start();
-
-            _npcLogger = npc.Logger;
+            CreateWorld(command, _cts, new CLIPlatformLogger());
 
             if (command.Timeout.HasValue)
             {
@@ -192,7 +79,7 @@ namespace SymOntoClay.CLI
                     {
                         _npcLogger.Error("36F19773-BB0C-4216-A713-31CD3502BED9", e);
                     }
-                }, _cancellationTokenSourceContext);
+                }, GetCancellationTokenSourceContext());
             }
             else
             {
@@ -232,9 +119,8 @@ namespace SymOntoClay.CLI
         /// <inheritdoc/>
         protected override void OnDisposing()
         {
-            _cancellationTokenSourceContext?.Cancel();
-            world?.Dispose();
-            _cancellationTokenSourceContext?.Dispose();
+            _cts.Cancel();
+            _cts.Dispose();
 
             base.OnDisposing();
         }

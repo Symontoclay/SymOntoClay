@@ -6,6 +6,7 @@ using SymOntoClay.Core.Internal.CodeModel;
 using SymOntoClay.DefaultCLIEnvironment;
 using SymOntoClay.Monitor.Common;
 using SymOntoClay.NLP;
+using SymOntoClay.NLP.Internal.PhraseStructure;
 using SymOntoClay.ProjectFiles;
 using SymOntoClay.SoundBuses;
 using SymOntoClay.StandardFacts;
@@ -143,7 +144,7 @@ namespace SymOntoClay.CLI
             settings.PlaceDefaultThreadingSettings = ConfigurePlaceDefaultThreadingSettings();
 
             var instance = new WorldCore(settings);
-            world = instance;
+            _world = instance;
 
             var platformListener = this;
 
@@ -162,16 +163,22 @@ namespace SymOntoClay.CLI
             _npcLogger = npc.Logger;
         }
 
+        protected CancellationTokenSourceContext GetCancellationTokenSourceContext()
+        {
+            return _cancellationTokenSourceContext;
+        }
+
         /// <inheritdoc/>
         protected override void OnDisposing()
         {
+            _cancellationTokenSourceContext?.Cancel();
             _world?.Dispose();
             _cancellationTokenSourceContext?.Dispose();
 
             base.OnDisposing();
         }
 
-        protected override ThreadingSettings ConfigureWorldThreadingSettings()
+        protected virtual ThreadingSettings ConfigureWorldThreadingSettings()
         {
             return new ThreadingSettings
             {
@@ -193,7 +200,7 @@ namespace SymOntoClay.CLI
             };
         }
 
-        protected override ThreadingSettings ConfigureHumanoidNpcThreadingSettings()
+        protected virtual ThreadingSettings ConfigureHumanoidNpcThreadingSettings()
         {
             return new ThreadingSettings
             {
@@ -215,7 +222,7 @@ namespace SymOntoClay.CLI
             };
         }
 
-        protected override ThreadingSettings ConfigurePlayerDefaultThreadingSettings()
+        protected virtual ThreadingSettings ConfigurePlayerDefaultThreadingSettings()
         {
             return new ThreadingSettings
             {
@@ -237,7 +244,7 @@ namespace SymOntoClay.CLI
             };
         }
 
-        protected override ThreadingSettings ConfigureGameObjectDefaultThreadingSettings()
+        protected virtual ThreadingSettings ConfigureGameObjectDefaultThreadingSettings()
         {
             return new ThreadingSettings
             {
@@ -259,7 +266,7 @@ namespace SymOntoClay.CLI
             };
         }
 
-        protected override ThreadingSettings ConfigurePlaceDefaultThreadingSettings()
+        protected virtual ThreadingSettings ConfigurePlaceDefaultThreadingSettings()
         {
             return new ThreadingSettings
             {
@@ -281,7 +288,7 @@ namespace SymOntoClay.CLI
             };
         }
 
-        protected override CustomThreadPoolSettings ConfigureSoundBusThreadingSettings()
+        protected virtual CustomThreadPoolSettings ConfigureSoundBusThreadingSettings()
         {
             return new CustomThreadPoolSettings
             {
@@ -290,7 +297,7 @@ namespace SymOntoClay.CLI
             };
         }
 
-        protected override CustomThreadPoolSettings ConfigureMonitorThreadingSettings()
+        protected virtual CustomThreadPoolSettings ConfigureMonitorThreadingSettings()
         {
             return new CustomThreadPoolSettings
             {

@@ -35,6 +35,9 @@ namespace SymOntoClay.CLI
         private readonly ConcurrentQueue<string> _logs = new ConcurrentQueue<string>();
         private readonly ConcurrentQueue<string> _fileLogs = new ConcurrentQueue<string>();
         private AutoResetEvent _logSignal = new AutoResetEvent(false);
+        private readonly CancellationTokenSource _cts = new CancellationTokenSource();
+
+        private Thread _logWriterThread;
 
         public void Run(CLICommand command)
         {
@@ -43,50 +46,37 @@ namespace SymOntoClay.CLI
             const string logFilePath = "console-activity.log";
 
             var inputBuffer = new StringBuilder();
-            using var cts = new CancellationTokenSource();
-
+            
             PushLog("[cyan]Started. Press ':' to enter a command or 'p' to pause.[/]");
 
-            var logWriterThread = new Thread(() => RunLogWriter(_fileLogs, logFilePath, _logSignal, cts.Token))
+            _logWriterThread = new Thread(() => RunLogWriter(_fileLogs, logFilePath, _logSignal, _cts.Token))
             {
                 IsBackground = true,
                 Name = "FileLogWriter"
             };
-            logWriterThread.Start();
+            _logWriterThread.Start();
 
-            CreateWorld(command, cts, this);
+            CreateWorld(command, _cts, this);
 
-            try
-            {
-                AnsiConsole.Live(BuildLayout(_logs.ToArray(), state, ""))
-                    .AutoClear(false)
-                    .Start(ctx =>
+            AnsiConsole.Live(BuildLayout(_logs.ToArray(), state, ""))
+                .AutoClear(false)
+                .Start(ctx =>
+                {
+                    while (!_cts.Token.IsCancellationRequested)
                     {
-                        while (!cts.Token.IsCancellationRequested)
+                        if (!Console.IsInputRedirected)
                         {
-                            if (!Console.IsInputRedirected)
+                            while (Console.KeyAvailable)
                             {
-                                while (Console.KeyAvailable)
-                                {
-                                    var key = Console.ReadKey(intercept: true);
-                                    HandleKey(key, state, inputBuffer, _logs, PushLog, cts);
-                                }
+                                var key = Console.ReadKey(intercept: true);
+                                HandleKey(key, state, inputBuffer, _logs, PushLog, _cts);
                             }
-
-                            ctx.UpdateTarget(BuildLayout(_logs.ToArray(), state, inputBuffer.ToString()));
-                            Thread.Sleep(50);
                         }
-                    });
-            }
-            finally
-            {
-                cts.Cancel();
-                _logSignal.Set();
-                //workerThread.Join(TimeSpan.FromSeconds(2));
-                logWriterThread.Join(TimeSpan.FromSeconds(2));
-                
-                _logSignal.Dispose();
-            }
+
+                        ctx.UpdateTarget(BuildLayout(_logs.ToArray(), state, inputBuffer.ToString()));
+                        Thread.Sleep(50);
+                    }
+                });
 
             //throw new NotImplementedException("C0C7BB04-AD35-4CAC-A449-F9EB5D880175");
         }
@@ -356,6 +346,14 @@ namespace SymOntoClay.CLI
         /// <inheritdoc/>
         protected override void OnDisposing()
         {
+            _cts.Cancel();
+            _logSignal.Set();
+
+            _logWriterThread.Join(TimeSpan.FromSeconds(2));
+
+            _logSignal.Dispose();
+            _cts.Dispose();
+
             base.OnDisposing();
         }
 

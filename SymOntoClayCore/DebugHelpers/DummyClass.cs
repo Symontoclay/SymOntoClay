@@ -28,10 +28,6 @@ namespace SymOntoClay.Core.DebugHelpers
     {
         public static List<string> Ids = new List<string> 
         {
-,
-,
-,
-,
 "DA21F5A7-7EF4-445C-A73D-E7D85CCE4B9A",
 "8E4EA070-7190-49D1-AFA6-8BC4160D8B55",
 "BAC97020-169C-4DF5-B6CE-48D0635C4BAF",

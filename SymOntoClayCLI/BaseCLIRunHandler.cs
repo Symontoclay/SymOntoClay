@@ -168,6 +168,18 @@ namespace SymOntoClay.CLI
             return _cancellationTokenSourceContext;
         }
 
+        protected void Pause()
+        {
+            _world.Stop();
+            //throw new NotImplementedException("18DB1E13-F40B-49E0-B710-A38DAC0AF176");
+        }
+
+        protected void Resume()
+        {
+            _world.Start();
+            //throw new NotImplementedException("D6ACC45E-137B-413B-A216-9385B4D63125");
+        }
+
         /// <inheritdoc/>
         protected override void OnDisposing()
         {

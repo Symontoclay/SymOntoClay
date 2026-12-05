@@ -101,7 +101,7 @@ namespace SymOntoClay.CLI
             _logSignal.Set();
         }
 
-        private static void HandleKey(
+        private void HandleKey(
             ConsoleKeyInfo key,
             AppState state,
             StringBuilder inputBuffer,
@@ -170,14 +170,15 @@ namespace SymOntoClay.CLI
             }
         }
 
-        private static void TogglePause(AppState state, Action<string> pushLog)
+        private void TogglePause(AppState state, Action<string> pushLog)
         {
             int next = Volatile.Read(ref state.IsPaused) == 1 ? 0 : 1;
             Volatile.Write(ref state.IsPaused, next);
             pushLog(next == 1 ? "[yellow]Paused[/]" : "[green]Resumed[/]");
+            Pause();
         }
 
-        private static void ExecuteCommand(
+        private void ExecuteCommand(
             string command,
             AppState state,
             ConcurrentQueue<string> logs,
@@ -195,6 +196,7 @@ namespace SymOntoClay.CLI
                 case "pause":
                     Volatile.Write(ref state.IsPaused, 1);
                     pushLog("[yellow]Paused[/]");
+                    Pause();
                     break;
 
                 case "resume":

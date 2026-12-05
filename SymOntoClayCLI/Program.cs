@@ -70,7 +70,7 @@ namespace SymOntoClay.CLI
             //    ConsoleWrapper.WriteOutputToTextFileAsParallel = true;
             //}
 
-            using var app = new CLIApp();
+            using var app = new CliApp();
             app.Run(args, appSettings);
         }
 

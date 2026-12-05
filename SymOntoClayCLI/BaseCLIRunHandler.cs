@@ -43,7 +43,7 @@ namespace SymOntoClay.CLI
 
         private IMonitorLogger _npcLogger;
 
-        protected void CreateWorld(CLICommand command, CancellationTokenSource cts, IPlatformLogger platformLogger)
+        protected void CreateWorld(CliCommand command, CancellationTokenSource cts, IPlatformLogger platformLogger)
         {
 #if DEBUG
             _globalLogger.Info($"command.InputDir = {command.InputDir}");

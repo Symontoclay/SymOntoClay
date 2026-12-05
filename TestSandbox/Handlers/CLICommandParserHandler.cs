@@ -40,7 +40,7 @@ namespace TestSandbox.Handlers
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             _logger.Info("10AFCA78-28A0-4278-91ED-284BE22B800D", $"command = {command}");
 

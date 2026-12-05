@@ -30,9 +30,9 @@ using System.Text;
 
 namespace SymOntoClay.CLI
 {
-    public class CLICommand : IObjectToString
+    public class CliCommand : IObjectToString
     {
-        public KindOfCLICommand Kind { get; set; } = KindOfCLICommand.Unknown;
+        public KindOfCliCommand Kind { get; set; } = KindOfCliCommand.Unknown;
         public KindOfNewCommand KindOfNewCommand { get; set; } = KindOfNewCommand.Unknown;
         public string InputFile { get; set; }
         public string InputDir { get; set; }

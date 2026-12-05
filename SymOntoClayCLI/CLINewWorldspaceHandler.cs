@@ -31,9 +31,9 @@ using System.Threading.Tasks;
 
 namespace SymOntoClay.CLI
 {
-    public class CLINewWorldspaceHandler
+    public class CliNewWorldspaceHandler
     {
-        public void Run(CLICommand command)
+        public void Run(CliCommand command)
         {
             var worldSpaceCreationSettings = new WorldSpaceCreationSettings() 
             { 

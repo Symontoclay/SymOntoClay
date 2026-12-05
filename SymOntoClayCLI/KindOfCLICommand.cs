@@ -26,12 +26,12 @@ using System.Text;
 
 namespace SymOntoClay.CLI
 {
-    public enum KindOfCLICommand
+    public enum KindOfCliCommand
     {
         Unknown,
         Help,
         New,
-        NewWorlspace,
+        NewWorldspace,
         Run,
         Version,
         Install

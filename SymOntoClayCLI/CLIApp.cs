@@ -29,7 +29,7 @@ using System.Threading;
 
 namespace SymOntoClay.CLI
 {
-    public class CLIApp : IDisposable
+    public class CliApp : IDisposable
     {
         public void Run(string[] args, AppSettings appSettings)
         {
@@ -41,7 +41,7 @@ namespace SymOntoClay.CLI
                 return;
             }
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             if (!command.IsValid)
             {
@@ -60,7 +60,7 @@ namespace SymOntoClay.CLI
 
             switch(kindOfCommand)
             {
-                case KindOfCLICommand.Help:
+                case KindOfCliCommand.Help:
                     PrintHelp();
                     if (command.Timeout.HasValue)
                     {
@@ -75,37 +75,37 @@ namespace SymOntoClay.CLI
                     }
                     return;
 
-                case KindOfCLICommand.Run:
+                case KindOfCliCommand.Run:
                     {
                         if(command.NoLogo)
                         {
-                            using var handler = new SimpleCLIRunHandler(appSettings);
+                            using var handler = new SimpleCliRunHandler(appSettings);
                             handler.Run(command);
                         }
                         else
                         {
-                            using var handler = new CLIRunHandler(appSettings);
+                            using var handler = new CliRunHandler(appSettings);
                             handler.Run(command);
                         }
 
                         return;
                     }
 
-                case KindOfCLICommand.New:
+                case KindOfCliCommand.New:
                     {
-                        var handler = new CLINewHandler();
+                        var handler = new CliNewHandler();
                         handler.Run(command);
                         return;
                     }
 
-                case KindOfCLICommand.NewWorlspace:
+                case KindOfCliCommand.NewWorldspace:
                     {
-                        var handler = new CLINewWorldspaceHandler();
+                        var handler = new CliNewWorldspaceHandler();
                         handler.Run(command);
                         return;
                     }
 
-                case KindOfCLICommand.Version:
+                case KindOfCliCommand.Version:
                     {
                         ConsoleWrapper.WriteText(Assembly.GetExecutingAssembly().GetName().Version.ToString());
                         if(command.Timeout.HasValue)
@@ -123,9 +123,9 @@ namespace SymOntoClay.CLI
                         return;
                     }
 
-                case KindOfCLICommand.Install:
+                case KindOfCliCommand.Install:
                     {
-                        var handler = new CLIInstallHandler();
+                        var handler = new CliInstallHandler();
                         handler.Run(command);
                         return;
                     }
@@ -137,22 +137,22 @@ namespace SymOntoClay.CLI
 
         private void PrintHeader()
         {
-            CLIHelper.ShowCopyrightSplash(2000);
+            CliHelper.ShowCopyrightSplash(2000);
         }
 
         private void PrintHowToExitAndWait()
         {
-            CLIHelper.WaitForExit("Press any key to exit...");
+            CliHelper.WaitForExit("Press any key to exit...");
         }
 
-        private void PrintAboutWrongCommandLine(CLICommand command)
+        private void PrintAboutWrongCommandLine(CliCommand command)
         {
             AnsiConsole.MarkupLine("[red]Unknown command![/]");
         }
 
         private void PrintHelp()
         {
-            CLIHelper.PrintHelp();
+            CliHelper.PrintHelp();
         }
 
         public void Dispose()

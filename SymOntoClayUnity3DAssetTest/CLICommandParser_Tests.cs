@@ -41,10 +41,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.Help, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.Help, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -62,10 +62,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.Help, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.Help, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -83,10 +83,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.Help, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.Help, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -104,10 +104,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.Help, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.Help, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -125,10 +125,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.Run, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.Run, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(true, command.InputFile.EndsWith(@"\PeaceKeeper"));
             Assert.AreEqual(null, command.InputDir);
@@ -146,10 +146,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.Run, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.Run, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(true, command.InputFile.EndsWith(@"\PeaceKeeper"));
             Assert.AreEqual(null, command.InputDir);
@@ -167,10 +167,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.Run, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.Run, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(true, command.InputDir.Length > 0);
@@ -188,10 +188,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.Run, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.Run, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(true, command.InputDir.Length > 0);
@@ -210,7 +210,7 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
                 var args = ParseCommandLine(commandLine);
 
-                var command = CLICommandParser.Parse(args);
+                var command = CliCommandParser.Parse(args);
             });
 
             Assert.AreEqual("firstArg", exception.ParamName);
@@ -224,10 +224,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.NPC, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -245,10 +245,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.NPC, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -266,10 +266,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.NPC, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -287,10 +287,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.NPC, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -308,10 +308,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.NewWorlspace, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.NewWorldspace, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -329,10 +329,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.NewWorlspace, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.NewWorldspace, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -350,10 +350,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.NewWorlspace, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.NewWorldspace, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -371,10 +371,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.NewWorlspace, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.NewWorldspace, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -392,10 +392,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Thing, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -413,10 +413,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Thing, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -434,10 +434,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Nav, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -455,10 +455,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Nav, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -476,10 +476,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Lib, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -497,10 +497,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Lib, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -518,10 +518,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Lib, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -539,10 +539,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Lib, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -560,10 +560,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Player, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -581,10 +581,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Player, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -602,10 +602,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Player, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -623,10 +623,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.New, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.New, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Player, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -644,10 +644,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.Version, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.Version, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -665,10 +665,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.Version, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.Version, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -686,10 +686,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.Version, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.Version, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -707,10 +707,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.Version, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.Version, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(null, command.InputDir);
@@ -728,10 +728,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.Install, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.Install, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(true, !string.IsNullOrWhiteSpace(command.InputDir));
@@ -749,10 +749,10 @@ namespace SymOntoClay.UnityAsset.Core.Tests
 
             var args = ParseCommandLine(commandLine);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             Assert.IsNotNull(command);
-            Assert.AreEqual(KindOfCLICommand.Install, command.Kind);
+            Assert.AreEqual(KindOfCliCommand.Install, command.Kind);
             Assert.AreEqual(KindOfNewCommand.Unknown, command.KindOfNewCommand);
             Assert.AreEqual(null, command.InputFile);
             Assert.AreEqual(true, !string.IsNullOrWhiteSpace(command.InputDir));

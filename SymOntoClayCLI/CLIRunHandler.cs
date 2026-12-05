@@ -25,9 +25,9 @@ using System.Threading;
 
 namespace SymOntoClay.CLI
 {
-    public class CLIRunHandler : BaseCLIRunHandler, IPlatformLogger
+    public class CliRunHandler : BaseCLIRunHandler, IPlatformLogger
     {
-        public CLIRunHandler(AppSettings appSettings)
+        public CliRunHandler(AppSettings appSettings)
             : base(appSettings)
         {
         }
@@ -39,7 +39,7 @@ namespace SymOntoClay.CLI
 
         private Thread _logWriterThread;
 
-        public void Run(CLICommand command)
+        public void Run(CliCommand command)
         {
             var state = new AppState(delayMs: 500, isPaused: 0, commandMode: 0);
        
@@ -56,7 +56,12 @@ namespace SymOntoClay.CLI
             };
             _logWriterThread.Start();
 
-            CreateWorld(command, _cts, this);
+            AnsiConsole.Status()
+                .Spinner(Spinner.Known.Dots)
+                .Start($"Loading {command.InputFile}...", ctx =>
+                {
+                    CreateWorld(command, _cts, this);
+                });
 
             AnsiConsole.Live(BuildLayout(_logs.ToArray(), state, ""))
                 .AutoClear(false)

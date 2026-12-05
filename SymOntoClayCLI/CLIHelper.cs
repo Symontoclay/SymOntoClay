@@ -5,7 +5,7 @@ using System.Threading;
 
 namespace SymOntoClay.CLI
 {
-    public class CLIHelper
+    public class CliHelper
     {
         public static void ShowCopyrightSplash(int durationMs = 2000)
         {

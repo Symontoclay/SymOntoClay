@@ -2080,7 +2080,7 @@ primitive task SomePrimitiveTask4
                  "Enemy"
             }.ToArray();
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             _logger.Info("E9616FE0-2F8A-4124-9138-F8BFB4BDDE54", $"command = {command}");
 
@@ -2101,7 +2101,7 @@ primitive task SomePrimitiveTask4
 
             Directory.SetCurrentDirectory(targetDirectory);
 
-            var command = CLICommandParser.Parse(args);
+            var command = CliCommandParser.Parse(args);
 
             _logger.Info("5827F255-E21E-42AF-A6EF-8DD36C93364C", $"command = {command}");
 

@@ -28,13 +28,13 @@ using System.Linq;
 
 namespace SymOntoClay.CLI
 {
-    public static class CLICommandParser
+    public static class CliCommandParser
     {
-        public static CLICommand Parse(string[] args)
+        public static CliCommand Parse(string[] args)
         {
             var argsList = args.ToList();
             
-            var command = new CLICommand();
+            var command = new CliCommand();
 
             while(argsList.Any())
             {
@@ -47,7 +47,7 @@ namespace SymOntoClay.CLI
                     case "h":
                     case "help":
                         CheckCommandAsUnknown(command);
-                        command.Kind = KindOfCLICommand.Help;
+                        command.Kind = KindOfCliCommand.Help;
                         command.IsValid = true;
                         reallyUsedArgs = 1;
                         break;
@@ -55,7 +55,7 @@ namespace SymOntoClay.CLI
                     case "version":
                     case "v":
                         CheckCommandAsUnknown(command);
-                        command.Kind = KindOfCLICommand.Version;
+                        command.Kind = KindOfCliCommand.Version;
                         command.IsValid = true;
                         reallyUsedArgs = 1;
                         break;
@@ -63,7 +63,7 @@ namespace SymOntoClay.CLI
                     case "run":
                         {
                             CheckCommandAsUnknown(command);
-                            command.Kind = KindOfCLICommand.Run;
+                            command.Kind = KindOfCliCommand.Run;
 
                             var inputFile = string.Empty;
 
@@ -102,7 +102,7 @@ namespace SymOntoClay.CLI
                                 throw new Exception(NewPureArgs);
                             }
 
-                            command.Kind = KindOfCLICommand.New;
+                            command.Kind = KindOfCliCommand.New;
 
                             var secondArg = argsList[1];
 
@@ -131,7 +131,7 @@ namespace SymOntoClay.CLI
                                         {
                                             case "-w":
                                             case "-world":
-                                                command.Kind = KindOfCLICommand.NewWorlspace;
+                                                command.Kind = KindOfCliCommand.NewWorldspace;
                                                 break;
 
                                             case "-npc":
@@ -221,7 +221,7 @@ namespace SymOntoClay.CLI
 
                                 CheckCommandAsUnknown(command);
 
-                                command.Kind = KindOfCLICommand.Install;
+                                command.Kind = KindOfCliCommand.Install;
                                 command.IsValid = true;
                                 command.ProjectName = secondArg;
                                 command.InputDir = Directory.GetCurrentDirectory();
@@ -279,9 +279,9 @@ namespace SymOntoClay.CLI
             }
         }
 
-        private static void CheckCommandAsUnknown(CLICommand command)
+        private static void CheckCommandAsUnknown(CliCommand command)
         {
-            if(command.Kind != KindOfCLICommand.Unknown)
+            if(command.Kind != KindOfCliCommand.Unknown)
             {
                 throw new Exception("Mixed modes!");
             }

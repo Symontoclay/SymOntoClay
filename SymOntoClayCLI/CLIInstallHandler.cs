@@ -32,9 +32,9 @@ using System.Threading.Tasks;
 
 namespace SymOntoClay.CLI
 {
-    public class CLIInstallHandler
+    public class CliInstallHandler
     {
-        public void Run(CLICommand command)
+        public void Run(CliCommand command)
         {
             var libName = command.ProjectName;
 

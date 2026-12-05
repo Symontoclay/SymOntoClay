@@ -43,23 +43,23 @@ using System.Threading;
 
 namespace SymOntoClay.CLI
 {
-    public class SimpleCLIRunHandler : BaseCLIRunHandler
+    public class SimpleCliRunHandler : BaseCLIRunHandler
     {
-        public SimpleCLIRunHandler(AppSettings appSettings)
+        public SimpleCliRunHandler(AppSettings appSettings)
             : base(appSettings)
         {
         }
 
         private readonly CancellationTokenSource _cts = new CancellationTokenSource();
 
-        public void Run(CLICommand command)
+        public void Run(CliCommand command)
         {
             if(!command.NoLogo)
             {
                 ConsoleWrapper.WriteText($"Loading {command.InputFile}...");
             }
 
-            CreateWorld(command, _cts, new CLIPlatformLogger());
+            CreateWorld(command, _cts, new CliPlatformLogger());
 
             if (command.Timeout.HasValue)
             {

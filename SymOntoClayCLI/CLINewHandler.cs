@@ -32,9 +32,9 @@ using System.Text;
 
 namespace SymOntoClay.CLI
 {
-    public class CLINewHandler
+    public class CliNewHandler
     {
-        public void Run(CLICommand command)
+        public void Run(CliCommand command)
         {
             var wSpaceFile = WFilesSearcher.FindWSpaceFile(Directory.GetCurrentDirectory());
 

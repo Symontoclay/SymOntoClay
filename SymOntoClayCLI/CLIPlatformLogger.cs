@@ -29,7 +29,7 @@ using System.Text;
 
 namespace SymOntoClay.CLI
 {
-    public class CLIPlatformLogger: IPlatformLogger
+    public class CliPlatformLogger : IPlatformLogger
     {
         /// <inheritdoc/>
         public void WriteLnRawOutput(string message)

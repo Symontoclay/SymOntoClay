@@ -51,24 +51,10 @@ namespace SymOntoClay.CLI
             var appSettings = configuration.GetSection("AppSettings").Get<AppSettings>() ?? new AppSettings();
 
 #if DEBUG
-            //
-#endif
-
-#if DEBUG
             //_logger.Info($"consoleWrapperSettings = {consoleWrapperSettings}");
             //_logger.Info($"appSettings = {appSettings}");
             //_logger.Info($"args = {JsonConvert.SerializeObject(args, Formatting.Indented)}");
 #endif
-
-            //if (consoleWrapperSettings.UseNLogLogger)
-            //{
-            //    ConsoleWrapper.SetNLogLogger(_logger);
-            //}
-
-            //if (consoleWrapperSettings.WriteOutputToTextFileAsParallel)
-            //{
-            //    ConsoleWrapper.WriteOutputToTextFileAsParallel = true;
-            //}
 
             using var app = new CliApp();
             app.Run(args, appSettings);

@@ -88,8 +88,13 @@ namespace SymOntoClay.Core.Internal.Htn
         public void BeginStarting()
         {
 #if DEBUG
-            //Info("ED8D9D35-1AB5-4172-A698-0FA8FA1B7D60", "BeginStarting");
+            Info("ED8D9D35-1AB5-4172-A698-0FA8FA1B7D60", "BeginStarting");
 #endif
+
+            if(_executionState == ExecutionState.WaitingForFinishPlanExecution)
+            {
+                _executionState = ExecutionState.Init;
+            }
 
             _activeObject.Start();
         }
@@ -97,22 +102,22 @@ namespace SymOntoClay.Core.Internal.Htn
         bool IObjectWithPeriodicMethod.PeriodicHandler(ICancellationContext cancellationContext)
         {
 #if DEBUG
-            //Info("688B9B84-D31E-4D6C-BB76-439F82430786", $"_planExecutionIterationsMaxCount= {_planExecutionIterationsMaxCount}");
-            //Info("EB501AF1-9B30-4D5A-ACD1-C013DF7769B8", $"_executionState = {_executionState}");
+            Info("688B9B84-D31E-4D6C-BB76-439F82430786", $"_planExecutionIterationsMaxCount= {_planExecutionIterationsMaxCount}");
+            Info("EB501AF1-9B30-4D5A-ACD1-C013DF7769B8", $"_executionState = {_executionState}");
 #endif
 
             if (_planExecutionIterationsMaxCount.HasValue && 
                 (_executionState == ExecutionState.Init || _executionState == ExecutionState.WaitingForPlanBuilding))
             {
 #if DEBUG
-                //Info("A45BC6E5-469E-4842-8890-CAC83FAF8CBE", $"_planExecutionIterationsMaxCount = {_planExecutionIterationsMaxCount}");
-                //Info("BEF87933-2FF6-4D52-95CE-E938FB8D18AA", $"_runPlanExecutionIterations = {_runPlanExecutionIterations}");
+                Info("A45BC6E5-469E-4842-8890-CAC83FAF8CBE", $"_planExecutionIterationsMaxCount = {_planExecutionIterationsMaxCount}");
+                Info("BEF87933-2FF6-4D52-95CE-E938FB8D18AA", $"_runPlanExecutionIterations = {_runPlanExecutionIterations}");
 #endif
 
                 if(_runPlanExecutionIterations >= _planExecutionIterationsMaxCount)
                 {
 #if DEBUG
-                    //Info("F57594AA-164C-48AF-A7BA-020E46F0E993", $"_runPlanExecutionIterations >= _planExecutionIterationsMaxCount");
+                    Info("F57594AA-164C-48AF-A7BA-020E46F0E993", $"_runPlanExecutionIterations >= _planExecutionIterationsMaxCount");
 #endif
 
                     return false;
@@ -128,7 +133,7 @@ namespace SymOntoClay.Core.Internal.Htn
                 if (!_htnPlanner.HasRootTasks)
                 {
 #if DEBUG
-                    //Info("723CD4E5-CCF4-4C1E-AF2D-DCDA776CA721", "!_tasksPlanner.HasRootTasks");
+                    Info("723CD4E5-CCF4-4C1E-AF2D-DCDA776CA721", "!_tasksPlanner.HasRootTasks");
 #endif
 
                     return false;
@@ -146,8 +151,8 @@ namespace SymOntoClay.Core.Internal.Htn
                 Logger.StopBuildPlan("CEB8C398-CFA8-4869-A6BC-5BFB32F89CBF");
 
 #if DEBUG
-                //Info("3271453A-496B-4BE6-8D14-EDF93444E44B", $"_plan = {_plan}");
-                //Info("204B2435-FC12-46EB-B869-CADAEB74FD9A", $"_plan = {_plan.ToDbgString()}");
+                Info("3271453A-496B-4BE6-8D14-EDF93444E44B", $"_plan = {_plan}");
+                Info("204B2435-FC12-46EB-B869-CADAEB74FD9A", $"_plan = {_plan.ToDbgString()}");
 #endif
 
                 _executionState = ExecutionState.WaitingForStartPlanExecution;
@@ -158,7 +163,7 @@ namespace SymOntoClay.Core.Internal.Htn
                 var compiledFunctionBody = _compiler.Compile(_plan);
 
 #if DEBUG
-                //Info("4B419A0B-0396-4714-AAA9-4E94F4251178", $"compiledFunctionBody = {compiledFunctionBody.ToDbgString()}");
+                Info("4B419A0B-0396-4714-AAA9-4E94F4251178", $"compiledFunctionBody = {compiledFunctionBody.ToDbgString()}");
 #endif
 
                 var mainEntity = _context.InstancesStorage.MainEntity;
@@ -180,7 +185,7 @@ namespace SymOntoClay.Core.Internal.Htn
                 var runningStatus = _threadExecutor.RunningStatus;
 
 #if DEBUG
-                //Info("8729B582-40C3-431E-9C27-C8413C1F94E0", $"runningStatus = {runningStatus}");
+                Info("8729B582-40C3-431E-9C27-C8413C1F94E0", $"runningStatus = {runningStatus}");
 #endif
 
                 if (runningStatus == Threading.ThreadTaskStatus.RanToCompletion ||

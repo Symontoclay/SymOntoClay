@@ -193,8 +193,9 @@ namespace TestSandbox
             //TstAddingFactTriggerHandler();
             //TstHtnHandler();
             //TstGeneralStartHandler();//<=
+            TstGeneralStopAndStartHandler();
             //TstGeneralStartSerializationHandler();
-            TstGeneralStartDeserializationHandler();
+            //TstGeneralStartDeserializationHandler();
             //TstGetParsedFilesInfo();
 
             //Thread.Sleep(10000);
@@ -2136,7 +2137,7 @@ primitive task SomePrimitiveTask4
 
             settings.Monitor = new SymOntoClay.Monitor.Monitor(new SymOntoClay.Monitor.MonitorSettings
             {
-                PlatformLoggers = new List<IPlatformLogger>() { new CLIPlatformLogger() },
+                PlatformLoggers = new List<IPlatformLogger>() { new CliPlatformLogger() },
                 Enable = true,
                 CancellationContext = cancellationTokenSourceContext,
                 ThreadingSettings = ThreadingSettingsHepler.ConfigureMonitorThreadingSettings()
@@ -2720,6 +2721,16 @@ primitive task SomePrimitiveTask4
             handler.Run();
 
             _logger.Info("82BF5322-13F3-4EB8-ABF7-6A152052EF41", "End");
+        }
+
+        private static void TstGeneralStopAndStartHandler()
+        {
+            _logger.Info("DA21F5A7-7EF4-445C-A73D-E7D85CCE4B9A", "Begin");
+
+            using var handler = new GeneralGeneralStopAndStartHandler();
+            handler.Run();
+
+            _logger.Info("8E4EA070-7190-49D1-AFA6-8BC4160D8B55", "End");
         }
 
         private static void TstGeneralStartSerializationHandler()

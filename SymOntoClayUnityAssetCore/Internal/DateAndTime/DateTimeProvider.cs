@@ -93,6 +93,10 @@ namespace SymOntoClay.UnityAsset.Core.Internal.DateAndTime
 
         bool IObjectWithPeriodicMethod.PeriodicHandler(ICancellationContext cancellationContext)
         {
+#if DEBUG
+            Info("54A94EDE-23E1-4DE8-A75D-16F8AC3E2436", "PeriodicHandler called");
+#endif
+
             lock (_lockObj)
             {
                 _ticks += _ulongMillisecondsTimeout;

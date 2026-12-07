@@ -93,7 +93,7 @@ namespace SymOntoClay.Core.Internal.Htn
 
             if(_executionState == ExecutionState.WaitingForFinishPlanExecution)
             {
-                _executionState = ExecutionState.Init;
+                //_executionState = ExecutionState.Init;
             }
 
             _activeObject.Start();

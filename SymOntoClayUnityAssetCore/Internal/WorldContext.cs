@@ -693,7 +693,7 @@ namespace SymOntoClay.UnityAsset.Core.Internal
 
             NPause();
 
-            _serializedWorldContext.DateTimeProvider.Stop();
+            //_serializedWorldContext.DateTimeProvider.Stop();
 
             _state = ComponentState.Stopped;
         }

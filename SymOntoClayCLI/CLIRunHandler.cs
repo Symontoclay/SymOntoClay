@@ -202,6 +202,7 @@ namespace SymOntoClay.CLI
                 case "resume":
                     Volatile.Write(ref state.IsPaused, 0);
                     pushLog("[green]Resumed[/]");
+                    Resume();
                     break;
 
                 case "rate" when parts.Length == 2 && int.TryParse(parts[1], out int ms) && ms >= 50:

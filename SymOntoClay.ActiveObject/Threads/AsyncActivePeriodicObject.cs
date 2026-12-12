@@ -101,17 +101,17 @@ namespace SymOntoClay.ActiveObject.Threads
         public IThreadTaskPointer Start()
         {
 #if DEBUG
-            _logger.Info("D20587FB-F4F1-4F26-8BBD-2347ED98A983", "Start");
-            _logger.Info("3290C0C0-C146-411F-AEAA-999BE0312504", $"ObjectWithPeriodicMethod?.GetType()?.FullName = {ObjectWithPeriodicMethod?.GetType()?.FullName}");
+            //_logger.Info("D20587FB-F4F1-4F26-8BBD-2347ED98A983", "Start");
+            //_logger.Info("3290C0C0-C146-411F-AEAA-999BE0312504", $"ObjectWithPeriodicMethod?.GetType()?.FullName = {ObjectWithPeriodicMethod?.GetType()?.FullName}");
 #endif
 
             lock (_lockObj)
             {
 #if DEBUG
-                if(ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
-                {
-                    _logger.Info("3086F9AE-6384-48AA-9281-CFAEF884B77E", $"_isDisposed = {_isDisposed}");
-                }
+                //if(ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
+                //{
+                //    _logger.Info("3086F9AE-6384-48AA-9281-CFAEF884B77E", $"_isDisposed = {_isDisposed}");
+                //}
                 //_logger.Info("8F012609-12D0-48BE-BB8C-12A0C1DA41FE", $"_isDisposed = {_isDisposed}");
 #endif
 
@@ -121,11 +121,11 @@ namespace SymOntoClay.ActiveObject.Threads
                 }
 
 #if DEBUG
-                if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
-                {
-                    _logger.Info("90F9FCF6-98BB-4102-B1C8-108B7F80EDE0", $"_isExited = {_isExited}");
-                    _logger.Info("0B7200AA-0084-4818-A06A-1FD7963D38A6", $"!_isExited = {!_isExited}");
-                }
+                //if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
+                //{
+                //    _logger.Info("90F9FCF6-98BB-4102-B1C8-108B7F80EDE0", $"_isExited = {_isExited}");
+                //    _logger.Info("0B7200AA-0084-4818-A06A-1FD7963D38A6", $"!_isExited = {!_isExited}");
+                //}
                 //_logger.Info("5BE6C6F3-542A-4AE9-8A5C-4407C2B38A61", $"_isExited = {_isExited}");
                 //_logger.Info("3572D1D1-C801-4E46-A4FA-6044E768864B", $"!_isExited = {!_isExited}");
 #endif
@@ -139,11 +139,11 @@ namespace SymOntoClay.ActiveObject.Threads
                 _isWaited = false;
 
 #if DEBUG
-                if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
-                {
-                    _logger.Info("CBF444EE-666A-4E82-BC0D-7046E8C95B40", $"_task.Task?.GetHashCode() = {_task.Task?.GetHashCode()}");
-                    _logger.Info("E2370123-2D0D-4CBE-AB03-765E79042B47", $"_task.Task?.StandardTask?.Status = {_task.Task?.StandardTask?.Status}");
-                }
+                //if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
+                //{
+                //    _logger.Info("CBF444EE-666A-4E82-BC0D-7046E8C95B40", $"_task.Task?.GetHashCode() = {_task.Task?.GetHashCode()}");
+                //    _logger.Info("E2370123-2D0D-4CBE-AB03-765E79042B47", $"_task.Task?.StandardTask?.Status = {_task.Task?.StandardTask?.Status}");
+                //}
                 //_logger.Info("F1CE2C61-5F5E-44A4-9B2B-264C12EF96F9", $"_task.Task?.GetHashCode() = {_task.Task?.GetHashCode()}");
                 //_logger.Info("08C43964-6A78-4F39-8419-9683AE928BBF", $"_task.Task?.StandardTask?.Status = {_task.Task?.StandardTask?.Status}");
 #endif
@@ -161,19 +161,19 @@ namespace SymOntoClay.ActiveObject.Threads
                         while (true)
                         {
 #if DEBUG
-                            if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
-                            {
-                                _logger.Info("FE8D8638-C628-416E-9268-9AE122C3B1ED", "while (true) iteration");
-                            }
+                            //if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
+                            //{
+                            //    _logger.Info("FE8D8638-C628-416E-9268-9AE122C3B1ED", "while (true) iteration");
+                            //}
 #endif
 
                             if (_cancellationContext.IsCancellationRequested)
                             {
 #if DEBUG
-                                if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
-                                {
-                                    _logger.Info("AF044C37-533D-4E98-9774-B049AE8AD59A", "_cancellationContext.IsCancellationRequested");
-                                }
+                                //if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
+                                //{
+                                //    _logger.Info("AF044C37-533D-4E98-9774-B049AE8AD59A", "_cancellationContext.IsCancellationRequested");
+                                //}
 #endif
 
                                 _onCompletedHandlersCollection.Emit();
@@ -183,10 +183,10 @@ namespace SymOntoClay.ActiveObject.Threads
                             if (_context.IsNeedWaiting)
                             {
 #if DEBUG
-                                if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
-                                {
-                                    _logger.Info("365B54E9-B003-4900-BFB1-AFB06CD957FA", "_context.IsNeedWaiting _isWaited = true");
-                                }
+                                //if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
+                                //{
+                                //    _logger.Info("365B54E9-B003-4900-BFB1-AFB06CD957FA", "_context.IsNeedWaiting _isWaited = true");
+                                //}
 #endif
 
                                 _isWaited = true;
@@ -194,20 +194,20 @@ namespace SymOntoClay.ActiveObject.Threads
                                 _isWaited = false;
 
 #if DEBUG
-                                if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
-                                {
-                                    _logger.Info("E7E918D9-6023-4E1A-B2B9-8889D37DA555", "_context.IsNeedWaiting _isWaited = false");
-                                }
+                                //if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
+                                //{
+                                //    _logger.Info("E7E918D9-6023-4E1A-B2B9-8889D37DA555", "_context.IsNeedWaiting _isWaited = false");
+                                //}
 #endif
                             }
 
                             if (_isExited)
                             {
 #if DEBUG
-                                if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
-                                {
-                                    _logger.Info("93712975-9CCF-44FE-BAF4-7B81F88D290F", "_isExited = true");
-                                }
+                                //if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
+                                //{
+                                //    _logger.Info("93712975-9CCF-44FE-BAF4-7B81F88D290F", "_isExited = true");
+                                //}
 #endif
 
                                 _onCompletedHandlersCollection.Emit();
@@ -217,10 +217,10 @@ namespace SymOntoClay.ActiveObject.Threads
                             if (_cancellationContext.IsCancellationRequested)
                             {
 #if DEBUG
-                                if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
-                                {
-                                    _logger.Info("3DFB680B-EC1C-4E92-99D3-49461F67278C", "_cancellationContext.IsCancellationRequested = true");
-                                }
+                                //if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
+                                //{
+                                //    _logger.Info("3DFB680B-EC1C-4E92-99D3-49461F67278C", "_cancellationContext.IsCancellationRequested = true");
+                                //}
 #endif
 
                                 _onCompletedHandlersCollection.Emit();
@@ -230,10 +230,10 @@ namespace SymOntoClay.ActiveObject.Threads
                             if (!ObjectWithPeriodicMethod.PeriodicHandler(_cancellationContext))
                             {
 #if DEBUG
-                                if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
-                                {
-                                    _logger.Info("82AAB003-9296-4CC9-8B3E-3CE2331C5790", "!ObjectWithPeriodicMethod.PeriodicHandler(_cancellationContext)");
-                                }
+                                //if (ObjectWithPeriodicMethod?.GetType()?.FullName == "SymOntoClay.UnityAsset.Core.Internal.DateAndTime.DateTimeProvider")
+                                //{
+                                //    _logger.Info("82AAB003-9296-4CC9-8B3E-3CE2331C5790", "!ObjectWithPeriodicMethod.PeriodicHandler(_cancellationContext)");
+                                //}
 #endif
 
                                 _onCompletedHandlersCollection.Emit();

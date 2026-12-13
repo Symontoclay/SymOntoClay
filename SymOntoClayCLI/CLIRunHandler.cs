@@ -41,7 +41,7 @@ namespace SymOntoClay.CLI
 
         public void Run(CliCommand command)
         {
-            var state = new AppState(delayMs: 500, isPaused: 0, commandMode: 0);
+            var state = new AppState(isPaused: 0, commandMode: 0);
        
             const string logFilePath = "console-activity.log";
 
@@ -205,11 +205,6 @@ namespace SymOntoClay.CLI
                     Resume();
                     break;
 
-                case "rate" when parts.Length == 2 && int.TryParse(parts[1], out int ms) && ms >= 50:
-                    Volatile.Write(ref state.DelayMs, ms);
-                    pushLog($"[green]New interval:[/] {ms} ms");
-                    break;
-
                 case "clear":
                     logs.Clear();
                     pushLog("[grey]Logs cleared[/]");
@@ -230,11 +225,11 @@ namespace SymOntoClay.CLI
         {
             bool paused = Volatile.Read(ref state.IsPaused) == 1;
             bool cmdMode = Volatile.Read(ref state.CommandMode) == 1;
-            int delay = Volatile.Read(ref state.DelayMs);
+
 
             var statusLine = paused
-                ? $"[yellow]STATUS: PAUSED[/] | Interval: {delay} ms"
-                : $"[green]STATUS: RUNNING[/] | Interval: {delay} ms";
+                ? $"[yellow]STATUS: PAUSED[/]"
+                : $"[green]STATUS: RUNNING[/]";
 
             var logBody = recentLogs.Length > 0
                 ? string.Join("\n", recentLogs)
@@ -365,9 +360,8 @@ namespace SymOntoClay.CLI
             base.OnDisposing();
         }
 
-        private sealed class AppState(int delayMs, int isPaused, int commandMode)
+        private sealed class AppState(int isPaused, int commandMode)
         {
-            public int DelayMs = delayMs;
             public int IsPaused = isPaused;
             public int CommandMode = commandMode;
         }

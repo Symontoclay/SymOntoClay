@@ -205,6 +205,10 @@ namespace SymOntoClay.CLI
                     Resume();
                     break;
 
+                case "save":
+                    ExecuteSave(state);
+                    break;
+
                 case "clear":
                     logs.Clear();
                     pushLog("[grey]Logs cleared[/]");
@@ -219,6 +223,12 @@ namespace SymOntoClay.CLI
                     pushLog($"[red]Unknown command:[/] {Markup.Escape(command)}");
                     break;
             }
+        }
+
+        private void ExecuteSave(AppState state)
+        {
+            Volatile.Write(ref state.IsPaused, 1);
+            PushLog("[yellow]Saving[/]");
         }
 
         private static Layout BuildLayout(string[] recentLogs, AppState state, string currentInput)

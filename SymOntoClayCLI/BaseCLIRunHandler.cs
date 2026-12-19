@@ -194,7 +194,20 @@ namespace SymOntoClay.CLI
             _globalLogger.Info($"_imagesDir = {_imagesDir}");
 #endif
 
-            throw new NotImplementedException("C2F93CD5-5EAA-4AA4-BC44-0CA934CDC870");
+            if(!Directory.Exists(_imagesDir))
+            {
+                Directory.CreateDirectory(_imagesDir);
+            }
+
+            var filePath = Path.Combine(_imagesDir, fileName);
+
+#if DEBUG
+            _globalLogger.Info($"filePath = {filePath}");
+#endif
+
+            //throw new NotImplementedException("C2F93CD5-5EAA-4AA4-BC44-0CA934CDC870");
+
+            return filePath;
         }
 
         /// <inheritdoc/>

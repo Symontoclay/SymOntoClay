@@ -232,7 +232,7 @@ namespace SymOntoClay.CLI
 
             var savedFileName = Save();
 
-            PushLog($"[green]Saved[/]: {savedFileName}");
+            PushLog($"[green]Saved to[/]: {savedFileName}");
 
             Volatile.Write(ref state.IsPaused, 0);
         }

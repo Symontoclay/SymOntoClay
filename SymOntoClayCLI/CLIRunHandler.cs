@@ -230,7 +230,11 @@ namespace SymOntoClay.CLI
             Volatile.Write(ref state.IsPaused, 1);
             PushLog("[yellow]Saving[/]");
 
-            throw new NotImplementedException("CA70D4AD-CD08-4DFB-AD51-FB1396D8C2DD");
+            var savedFileName = Save();
+
+            PushLog($"[green]Saved[/]: {savedFileName}");
+
+            Volatile.Write(ref state.IsPaused, 0);
         }
 
         private static Layout BuildLayout(string[] recentLogs, AppState state, string currentInput)

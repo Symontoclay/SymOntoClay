@@ -180,6 +180,23 @@ namespace SymOntoClay.CLI
             //throw new NotImplementedException("D6ACC45E-137B-413B-A216-9385B4D63125");
         }
 
+        protected string Save()
+        {
+            var fileName = $"Img_{DateTime.Now:yyyyMMdd_HHmmss}.pckg";
+
+            return SaveAs(fileName);
+        }
+
+        protected string SaveAs(string fileName)
+        {
+#if DEBUG
+            _globalLogger.Info($"fileName = {fileName}");
+            _globalLogger.Info($"_imagesDir = {_imagesDir}");
+#endif
+
+            throw new NotImplementedException("C2F93CD5-5EAA-4AA4-BC44-0CA934CDC870");
+        }
+
         /// <inheritdoc/>
         protected override void OnDisposing()
         {

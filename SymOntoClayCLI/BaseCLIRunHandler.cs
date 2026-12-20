@@ -220,6 +220,7 @@ namespace SymOntoClay.CLI
             var serializationSettings = new SerializationToImageSettings();
             serializationSettings.ImageFileName = filePath;
             serializationSettings.BaseTempPath = baseTempPath;
+            serializationSettings.ResumeAfterSerialization = true;
 
 #if DEBUG
             _globalLogger.Info($"serializationSettings = {serializationSettings}");

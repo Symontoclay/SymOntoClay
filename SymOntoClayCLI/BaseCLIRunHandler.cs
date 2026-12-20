@@ -3,6 +3,7 @@ using SymOntoClay.Common.Cancellation;
 using SymOntoClay.Common.Disposing;
 using SymOntoClay.Core;
 using SymOntoClay.Core.Internal.CodeModel;
+using SymOntoClay.CoreHelper.SerializationToImage;
 using SymOntoClay.DefaultCLIEnvironment;
 using SymOntoClay.Monitor.Common;
 using SymOntoClay.NLP;
@@ -204,6 +205,27 @@ namespace SymOntoClay.CLI
 #if DEBUG
             _globalLogger.Info($"filePath = {filePath}");
 #endif
+
+            var baseTempPath = Path.Combine(Directory.GetCurrentDirectory(), "Temp");
+
+            if (!Directory.Exists(baseTempPath))
+            {
+                Directory.CreateDirectory(baseTempPath);
+            }
+
+#if DEBUG
+            _globalLogger.Info($"baseTempPath = {baseTempPath}");
+#endif
+
+            var serializationSettings = new SerializationToImageSettings();
+            serializationSettings.ImageFileName = filePath;
+            serializationSettings.BaseTempPath = baseTempPath;
+
+#if DEBUG
+            _globalLogger.Info($"serializationSettings = {serializationSettings}");
+#endif
+
+            _world.SaveToImage(serializationSettings);
 
             //throw new NotImplementedException("C2F93CD5-5EAA-4AA4-BC44-0CA934CDC870");
 

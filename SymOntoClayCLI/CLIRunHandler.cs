@@ -242,7 +242,6 @@ namespace SymOntoClay.CLI
             bool paused = Volatile.Read(ref state.IsPaused) == 1;
             bool cmdMode = Volatile.Read(ref state.CommandMode) == 1;
 
-
             var statusLine = paused
                 ? $"[yellow]STATUS: PAUSED[/]"
                 : $"[green]STATUS: RUNNING[/]";

@@ -91,12 +91,17 @@ namespace TestSandbox.Handlers
             var serializationSettings = new SerializationToImageSettings();
             serializationSettings.ImageFileName = serializationPath;
             serializationSettings.BaseTempPath = baseTempPath;
+            serializationSettings.ResumeAfterSerialization = true;
 
             _globalLogger.Info($"serializationSettings = {serializationSettings}");
 
             _world.SaveToImage(serializationSettings);
 
             _globalLogger.Info("|-|-|-|-|-|-|-|-|");
+
+            Thread.Sleep(10000);
+
+            _globalLogger.Info("|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~|");
 
             Thread.Sleep(10000);
 

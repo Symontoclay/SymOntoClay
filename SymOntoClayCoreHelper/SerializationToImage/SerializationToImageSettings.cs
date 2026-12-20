@@ -8,6 +8,7 @@ namespace SymOntoClay.CoreHelper.SerializationToImage
     {
         public string ImageFileName { get; set; }
         public string BaseTempPath { get; set; }
+        public bool ResumeAfterSerialization { get; set; }
 
         /// <inheritdoc/>
         public override string ToString()
@@ -34,6 +35,7 @@ namespace SymOntoClay.CoreHelper.SerializationToImage
 
             sb.AppendLine($"{spaces}{nameof(ImageFileName)} = {ImageFileName}");
             sb.AppendLine($"{spaces}{nameof(BaseTempPath)} = {BaseTempPath}");
+            sb.AppendLine($"{spaces}{nameof(ResumeAfterSerialization)} = {ResumeAfterSerialization}");
 
             return sb.ToString();
         }

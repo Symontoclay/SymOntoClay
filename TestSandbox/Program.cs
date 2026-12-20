@@ -193,8 +193,8 @@ namespace TestSandbox
             //TstAddingFactTriggerHandler();
             //TstHtnHandler();
             //TstGeneralStartHandler();//<=
-            TstGeneralStopAndStartHandler();
-            //TstGeneralStartSerializationHandler();
+            //TstGeneralStopAndStartHandler();
+            TstGeneralStartSerializationHandler();
             //TstGeneralStartDeserializationHandler();
             //TstGetParsedFilesInfo();
 

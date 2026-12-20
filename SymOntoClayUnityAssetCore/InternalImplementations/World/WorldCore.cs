@@ -256,9 +256,12 @@ namespace SymOntoClay.UnityAsset.Core.World
             var serializer = new SerializerToImage(settings, structuralContext);
             serializer.Serialize(this);
 
-            //throw new NotImplementedException("C0A8D36D-50A8-4015-87C2-861455D6D421");
+            if(settings.ResumeAfterSerialization)
+            {
+                _context.NResume();
+            }
 
-            //_context.SaveToImage(settings);
+            //throw new NotImplementedException("C0A8D36D-50A8-4015-87C2-861455D6D421");
         }
 
         /// <inheritdoc/>

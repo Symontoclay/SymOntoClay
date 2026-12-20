@@ -703,6 +703,11 @@ namespace SymOntoClay.UnityAsset.Core.Internal
             WaitForAllGameComponentsWaiting();
         }
 
+        public void NResume()
+        {
+            ThreadsComponent.UnLock();
+        }
+
         public bool IsActive
         {
             get

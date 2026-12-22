@@ -186,10 +186,20 @@ namespace SymOntoClay.CLI
             CancellationTokenSource cts)
         {
             if (string.IsNullOrWhiteSpace(command))
-                return;
+            { 
+                return; 
+            }
+
+#if DEBUG
+            _globalLogger.Info($"command = {command}");
+#endif
 
             var parts = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             var verb = parts[0].ToLowerInvariant();
+
+#if DEBUG
+            _globalLogger.Info($"verb = {verb}");
+#endif
 
             switch (verb)
             {
@@ -207,6 +217,10 @@ namespace SymOntoClay.CLI
 
                 case "save":
                     ExecuteSave(state);
+                    break;
+
+                case "save as":
+                    ExecuteSaveAs(state);
                     break;
 
                 case "clear":
@@ -235,6 +249,68 @@ namespace SymOntoClay.CLI
             PushLog($"[green]Saved to[/]: {savedFileName}");
 
             Volatile.Write(ref state.IsPaused, 0);
+        }
+
+        private void ExecuteSaveAs(AppState state)
+        {
+            var path = PromptSaveAsFileName("output.json");
+
+#if DEBUG
+            _globalLogger.Info($"path = {path}");
+#endif
+
+            throw new NotImplementedException("C34BE813-8C81-4614-92C7-888A7FD77A25");
+        }
+
+        static string PromptSaveAsFileName(string defaultName = "document.json", string currentDirectory = null)
+        {
+            var dir = currentDirectory ?? Directory.GetCurrentDirectory();
+
+            AnsiConsole.WriteLine();
+            AnsiConsole.Write(
+                new Panel($"[grey]Directory:[/] [cyan]{Markup.Escape(dir)}[/]\n[grey]Press Enter to save, or leave empty to cancel[/]")
+                    .Header("[bold yellow] Save As [/]")
+                    .Border(BoxBorder.Rounded)
+                    .Padding(1, 0));
+
+            var prompt = new TextPrompt<string>("[green]File name:[/]")
+                .DefaultValue(defaultName)
+                .AllowEmpty()
+                .Validate(input =>
+                {
+                    if (string.IsNullOrWhiteSpace(input))
+                        return ValidationResult.Success(); // Treat empty input as cancellation
+
+                    var trimmed = input.Trim();
+                    var invalidChars = Path.GetInvalidFileNameChars();
+
+                    if (trimmed.IndexOfAny(invalidChars) >= 0)
+                        return ValidationResult.Error("[red]File name contains invalid characters.[/]");
+
+                    return ValidationResult.Success();
+                });
+
+            var fileName = AnsiConsole.Prompt(prompt).Trim();
+            if (string.IsNullOrEmpty(fileName))
+                return null;
+
+            // Append default extension if none is provided
+            if (!Path.HasExtension(fileName))
+                fileName += ".json";
+
+            var fullPath = Path.Combine(dir, fileName);
+
+            if (File.Exists(fullPath))
+            {
+                var overwrite = AnsiConsole.Confirm(
+                    $"File [yellow]{Markup.Escape(fileName)}[/] already exists. Overwrite?",
+                    defaultValue: false);
+
+                if (!overwrite)
+                    return null;
+            }
+
+            return fullPath;
         }
 
         private static Layout BuildLayout(string[] recentLogs, AppState state, string currentInput)

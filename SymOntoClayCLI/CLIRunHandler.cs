@@ -39,14 +39,14 @@ namespace SymOntoClay.CLI
 
         private Thread _logWriterThread;
 
+        private StringBuilder _inputBuffer = new StringBuilder();
+
         public void Run(CliCommand command)
         {
             var state = new AppState(isPaused: 0, commandMode: 0);
        
             const string logFilePath = "console-activity.log";
 
-            var inputBuffer = new StringBuilder();
-            
             PushLog("[cyan]Started. Press ':' to enter a command or 'p' to pause.[/]");
 
             _logWriterThread = new Thread(() => RunLogWriter(_fileLogs, logFilePath, _logSignal, _cts.Token))
@@ -74,11 +74,11 @@ namespace SymOntoClay.CLI
                             while (Console.KeyAvailable)
                             {
                                 var key = Console.ReadKey(intercept: true);
-                                HandleKey(key, state, inputBuffer, _logs, PushLog, _cts);
+                                HandleKey(key, state, _inputBuffer, _logs, PushLog, _cts);
                             }
                         }
 
-                        ctx.UpdateTarget(BuildLayout(_logs.ToArray(), state, inputBuffer.ToString()));
+                        ctx.UpdateTarget(BuildLayout(_logs.ToArray(), state, _inputBuffer.ToString()));
                         Thread.Sleep(50);
                     }
                 });
@@ -109,9 +109,9 @@ namespace SymOntoClay.CLI
             Action<string> pushLog,
             CancellationTokenSource cts)
         {
-            bool isCommandMode = VolatileEnum.Read(ref state.CommandMode) == InputMode.Command;
+            var mode = VolatileEnum.Read(ref state.CommandMode);
 
-            if (!isCommandMode)
+            if (mode == InputMode.Normal)
             {
                 // Hotkey mode
                 if (key.Key == ConsoleKey.Oem1 || key.Key == ConsoleKey.Oem2 || key.KeyChar is ':' or '/')
@@ -139,34 +139,75 @@ namespace SymOntoClay.CLI
                 return;
             }
 
-            // Command input mode
-            switch (key.Key)
+            if(mode == InputMode.Command)
             {
-                case ConsoleKey.Escape:
-                    inputBuffer.Clear();
-                    VolatileEnum.Write(ref state.CommandMode, InputMode.Normal);
-                    break;
+                // Command input mode
+                switch (key.Key)
+                {
+                    case ConsoleKey.Escape:
+                        inputBuffer.Clear();
+                        VolatileEnum.Write(ref state.CommandMode, InputMode.Normal);
+                        break;
 
-                case ConsoleKey.Enter:
-                    var rawCommand = inputBuffer.ToString().Trim();
-                    inputBuffer.Clear();
-                    VolatileEnum.Write(ref state.CommandMode, InputMode.Normal);
-                    ExecuteCommand(rawCommand, state, logs, pushLog, cts);
-                    break;
+                    case ConsoleKey.Enter:
+                        var rawCommand = inputBuffer.ToString().Trim();
+                        inputBuffer.Clear();
+                        VolatileEnum.Write(ref state.CommandMode, InputMode.Normal);
+                        ExecuteCommand(rawCommand, state, logs, pushLog, cts);
+                        break;
 
-                case ConsoleKey.Backspace:
-                    if (inputBuffer.Length > 0)
-                    {
-                        inputBuffer.Length--;
-                    }
-                    break;
+                    case ConsoleKey.Backspace:
+                        if (inputBuffer.Length > 0)
+                        {
+                            inputBuffer.Length--;
+                        }
+                        break;
 
-                default:
-                    if (!char.IsControl(key.KeyChar))
-                    {
-                        inputBuffer.Append(key.KeyChar);
-                    }
-                    break;
+                    default:
+                        if (!char.IsControl(key.KeyChar))
+                        {
+                            inputBuffer.Append(key.KeyChar);
+                        }
+                        break;
+                }
+
+                return;
+            }
+
+            if (mode == InputMode.SaveAs)
+            {
+                switch (key.Key)
+                {
+                    case ConsoleKey.Escape:
+                        inputBuffer.Clear();
+                        VolatileEnum.Write(ref state.CommandMode, InputMode.Normal);
+                        Volatile.Write(ref state.IsPaused, 0);
+                        pushLog("[grey]Save As cancelled.[/]");
+                        break;
+
+                    case ConsoleKey.Enter:
+                        var rawName = inputBuffer.ToString().Trim();
+                        inputBuffer.Clear();
+                        VolatileEnum.Write(ref state.CommandMode, InputMode.Normal);
+                        CompleteSaveAs(rawName, state, pushLog);
+                        break;
+
+                    case ConsoleKey.Backspace:
+                        if (inputBuffer.Length > 0)
+                        {
+                            inputBuffer.Length--;
+                        }
+                        break;
+
+                    default:
+                        if (!char.IsControl(key.KeyChar))
+                        {
+                            inputBuffer.Append(key.KeyChar);
+                        }
+                        break;
+                }
+
+                return;
             }
         }
 
@@ -221,15 +262,15 @@ namespace SymOntoClay.CLI
                     break;
 
                 case "save":
-                    if(parts.Length == 1)
+                    if (parts.Length == 1)
                     {
                         ExecuteSave(state);
                     }
                     else
                     {
-                        if(parts.Length == 2)
+                        if (parts.Length == 2)
                         {
-                            if(parts[1] == "as")
+                            if (parts[1] == "as")
                             {
                                 ExecuteSaveAs(state);
                             }
@@ -272,19 +313,66 @@ namespace SymOntoClay.CLI
 
         private void ExecuteSaveAs(AppState state)
         {
-            //var path = PromptSaveAsFileName("output.json");
+            Volatile.Write(ref state.IsPaused, 1);
+            _inputBuffer.Clear();
+            _inputBuffer.Append($"Img_{DateTime.Now:yyyyMMdd_HHmmss}.pckg");
+            VolatileEnum.Write(ref state.CommandMode, InputMode.SaveAs);
+            PushLog("[grey]Enter file name and press Enter (Esc to cancel).[/]");
+        }
 
+        private void CompleteSaveAs(string rawFileName, AppState state, Action<string> pushLog)
+        {
 #if DEBUG
-            //_globalLogger.Info($"path = {path}");
+            _globalLogger.Info($"rawFileName = {rawFileName}");
 #endif
 
-            throw new NotImplementedException("C34BE813-8C81-4614-92C7-888A7FD77A25");
+            try
+            {
+                if (string.IsNullOrWhiteSpace(rawFileName))
+                {
+                    pushLog("[grey]Save As cancelled (empty name).[/]");
+                    return;
+                }
+
+                if (rawFileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+                {
+                    pushLog("[red]Invalid file name characters.[/]");
+                    return;
+                }
+
+                var fileName = Path.HasExtension(rawFileName)
+                    ? rawFileName
+                    : rawFileName + ".pckg";
+
+#if DEBUG
+                _globalLogger.Info($"fileName = {fileName}");
+#endif
+
+                var fullPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), fileName));
+
+                pushLog($"[yellow]Saving as[/] {Markup.Escape(fileName)}...");
+
+#if DEBUG
+                _globalLogger.Info($"fullPath = {fullPath}");
+#endif
+            }
+            catch (Exception ex)
+            {
+                pushLog($"[red]Save As failed:[/] {Markup.Escape(ex.Message)}");
+            }
+            finally
+            {
+                Volatile.Write(ref state.IsPaused, 0);
+            }
+
+            //throw new NotImplementedException("C34BE813-8C81-4614-92C7-888A7FD77A25");
         }
 
         private static Layout BuildLayout(string[] recentLogs, AppState state, string currentInput)
         {
             bool paused = Volatile.Read(ref state.IsPaused) == 1;
-            bool cmdMode = VolatileEnum.Read(ref state.CommandMode) == InputMode.Command;
+            //bool cmdMode = VolatileEnum.Read(ref state.CommandMode) == InputMode.Command;
+            var mode = VolatileEnum.Read(ref state.CommandMode);
 
             var statusLine = paused
                 ? $"[yellow]STATUS: PAUSED[/]"
@@ -298,12 +386,22 @@ namespace SymOntoClay.CLI
                 .Header(" Execution Stream ")
                 .Expand();
 
-            var inputText = cmdMode
-                ? $"[yellow]:[/]{Markup.Escape(currentInput)}[invert] [/]  [grey](Enter — execute, Esc — cancel)[/]"
-                : "[grey]Hotkeys:[/] [b]p[/] pause · [b]c[/] clear · [b]:[/] command · [b]q[/] quit";
+            var inputText = mode switch
+            {
+                InputMode.Command => $"[yellow]:[/]{Markup.Escape(currentInput)}[invert] [/]  [grey](Enter — execute, Esc — cancel)[/]",
+                InputMode.SaveAs => $"[green]File name:[/] {Markup.Escape(currentInput)}[invert] [/]",
+                _ => "[grey]Hotkeys:[/] [b]p[/] pause · [b]c[/] clear · [b]:[/] command · [b]q[/] quit"
+            };
+
+            var inputHeader = mode switch
+            {
+                InputMode.Command => " Command Input",
+                InputMode.SaveAs => " Save As (Enter - save, Esc - cancel)",
+                _ => " Controls"
+            };
 
             var inputPanel = new Panel(inputText)
-                .Header(cmdMode ? " Command Input " : " Controls ");
+                .Header(inputHeader);
 
             var layout = new Layout("root")
                 .SplitRows(

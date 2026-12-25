@@ -270,7 +270,7 @@ namespace SymOntoClay.CLI
                     {
                         if (parts.Length == 2)
                         {
-                            if (parts[1] == "as")
+                            if (parts[1].Equals("as", StringComparison.OrdinalIgnoreCase))
                             {
                                 ExecuteSaveAs(state);
                             }
@@ -303,7 +303,7 @@ namespace SymOntoClay.CLI
 
                 var savedFileName = Save();
 
-                PushLog($"[green]Saved to[/]: {savedFileName}");
+                PushLog($"[green]Saved to[/]: {Markup.Escape(savedFileName ?? string.Empty)}");
             }
             finally
             {

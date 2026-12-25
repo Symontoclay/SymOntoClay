@@ -109,7 +109,7 @@ namespace SymOntoClay.CLI
             Action<string> pushLog,
             CancellationTokenSource cts)
         {
-            bool isCommandMode = Volatile.Read(ref state.CommandMode) == 1;
+            bool isCommandMode = VolatileEnum.Read(ref state.CommandMode) == InputMode.Command;
 
             if (!isCommandMode)
             {
@@ -117,7 +117,7 @@ namespace SymOntoClay.CLI
                 if (key.Key == ConsoleKey.Oem1 || key.Key == ConsoleKey.Oem2 || key.KeyChar is ':' or '/')
                 {
                     inputBuffer.Clear();
-                    Volatile.Write(ref state.CommandMode, 1);
+                    VolatileEnum.Write(ref state.CommandMode, InputMode.Command);
                     return;
                 }
 
@@ -144,13 +144,13 @@ namespace SymOntoClay.CLI
             {
                 case ConsoleKey.Escape:
                     inputBuffer.Clear();
-                    Volatile.Write(ref state.CommandMode, 0);
+                    VolatileEnum.Write(ref state.CommandMode, InputMode.Normal);
                     break;
 
                 case ConsoleKey.Enter:
                     var rawCommand = inputBuffer.ToString().Trim();
                     inputBuffer.Clear();
-                    Volatile.Write(ref state.CommandMode, 0);
+                    VolatileEnum.Write(ref state.CommandMode, InputMode.Normal);
                     ExecuteCommand(rawCommand, state, logs, pushLog, cts);
                     break;
 
@@ -195,6 +195,11 @@ namespace SymOntoClay.CLI
 #endif
 
             var parts = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+#if DEBUG
+            _globalLogger.Info($"parts.Length = {parts.Length}");
+#endif
+
             var verb = parts[0].ToLowerInvariant();
 
 #if DEBUG
@@ -216,11 +221,20 @@ namespace SymOntoClay.CLI
                     break;
 
                 case "save":
-                    ExecuteSave(state);
-                    break;
-
-                case "save as":
-                    ExecuteSaveAs(state);
+                    if(parts.Length == 1)
+                    {
+                        ExecuteSave(state);
+                    }
+                    else
+                    {
+                        if(parts.Length == 2)
+                        {
+                            if(parts[1] == "as")
+                            {
+                                ExecuteSaveAs(state);
+                            }
+                        }
+                    }
                     break;
 
                 case "clear":
@@ -241,82 +255,36 @@ namespace SymOntoClay.CLI
 
         private void ExecuteSave(AppState state)
         {
-            Volatile.Write(ref state.IsPaused, 1);
-            PushLog("[yellow]Saving[/]");
+            try
+            {
+                Volatile.Write(ref state.IsPaused, 1);
+                PushLog("[yellow]Saving[/]");
 
-            var savedFileName = Save();
+                var savedFileName = Save();
 
-            PushLog($"[green]Saved to[/]: {savedFileName}");
-
-            Volatile.Write(ref state.IsPaused, 0);
+                PushLog($"[green]Saved to[/]: {savedFileName}");
+            }
+            finally
+            {
+                Volatile.Write(ref state.IsPaused, 0);
+            }
         }
 
         private void ExecuteSaveAs(AppState state)
         {
-            var path = PromptSaveAsFileName("output.json");
+            //var path = PromptSaveAsFileName("output.json");
 
 #if DEBUG
-            _globalLogger.Info($"path = {path}");
+            //_globalLogger.Info($"path = {path}");
 #endif
 
             throw new NotImplementedException("C34BE813-8C81-4614-92C7-888A7FD77A25");
         }
 
-        static string PromptSaveAsFileName(string defaultName = "document.json", string currentDirectory = null)
-        {
-            var dir = currentDirectory ?? Directory.GetCurrentDirectory();
-
-            AnsiConsole.WriteLine();
-            AnsiConsole.Write(
-                new Panel($"[grey]Directory:[/] [cyan]{Markup.Escape(dir)}[/]\n[grey]Press Enter to save, or leave empty to cancel[/]")
-                    .Header("[bold yellow] Save As [/]")
-                    .Border(BoxBorder.Rounded)
-                    .Padding(1, 0));
-
-            var prompt = new TextPrompt<string>("[green]File name:[/]")
-                .DefaultValue(defaultName)
-                .AllowEmpty()
-                .Validate(input =>
-                {
-                    if (string.IsNullOrWhiteSpace(input))
-                        return ValidationResult.Success(); // Treat empty input as cancellation
-
-                    var trimmed = input.Trim();
-                    var invalidChars = Path.GetInvalidFileNameChars();
-
-                    if (trimmed.IndexOfAny(invalidChars) >= 0)
-                        return ValidationResult.Error("[red]File name contains invalid characters.[/]");
-
-                    return ValidationResult.Success();
-                });
-
-            var fileName = AnsiConsole.Prompt(prompt).Trim();
-            if (string.IsNullOrEmpty(fileName))
-                return null;
-
-            // Append default extension if none is provided
-            if (!Path.HasExtension(fileName))
-                fileName += ".json";
-
-            var fullPath = Path.Combine(dir, fileName);
-
-            if (File.Exists(fullPath))
-            {
-                var overwrite = AnsiConsole.Confirm(
-                    $"File [yellow]{Markup.Escape(fileName)}[/] already exists. Overwrite?",
-                    defaultValue: false);
-
-                if (!overwrite)
-                    return null;
-            }
-
-            return fullPath;
-        }
-
         private static Layout BuildLayout(string[] recentLogs, AppState state, string currentInput)
         {
             bool paused = Volatile.Read(ref state.IsPaused) == 1;
-            bool cmdMode = Volatile.Read(ref state.CommandMode) == 1;
+            bool cmdMode = VolatileEnum.Read(ref state.CommandMode) == InputMode.Command;
 
             var statusLine = paused
                 ? $"[yellow]STATUS: PAUSED[/]"
@@ -449,6 +417,22 @@ namespace SymOntoClay.CLI
             _cts.Dispose();
 
             base.OnDisposing();
+        }
+
+        public enum InputMode: int
+        {
+            Normal = 0,
+            Command = 1,
+            SaveAs = 2
+        }
+
+        public static class VolatileEnum
+        {
+            public static InputMode Read(ref int location)
+                => (InputMode)Volatile.Read(ref location);
+
+            public static void Write(ref int location, InputMode value)
+                => Volatile.Write(ref location, (int)value);
         }
 
         private sealed class AppState(int isPaused, int commandMode)

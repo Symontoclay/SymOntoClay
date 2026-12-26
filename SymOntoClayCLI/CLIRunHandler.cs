@@ -348,13 +348,11 @@ namespace SymOntoClay.CLI
                 _globalLogger.Info($"fileName = {fileName}");
 #endif
 
-                var fullPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), fileName));
-
                 pushLog($"[yellow]Saving as[/] {Markup.Escape(fileName)}...");
 
-#if DEBUG
-                _globalLogger.Info($"fullPath = {fullPath}");
-#endif
+                var savedFileName = SaveAs(fileName);
+
+                PushLog($"[green]Saved to[/]: {Markup.Escape(savedFileName ?? string.Empty)}");
             }
             catch (Exception ex)
             {

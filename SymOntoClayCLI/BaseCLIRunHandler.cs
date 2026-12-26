@@ -191,8 +191,8 @@ namespace SymOntoClay.CLI
         protected string SaveAs(string fileName)
         {
 #if DEBUG
-            _globalLogger.Info($"fileName = {fileName}");
-            _globalLogger.Info($"_imagesDir = {_imagesDir}");
+            //_globalLogger.Info($"fileName = {fileName}");
+            //_globalLogger.Info($"_imagesDir = {_imagesDir}");
 #endif
 
             if(!Directory.Exists(_imagesDir))
@@ -203,7 +203,7 @@ namespace SymOntoClay.CLI
             var filePath = Path.Combine(_imagesDir, fileName);
 
 #if DEBUG
-            _globalLogger.Info($"filePath = {filePath}");
+            //_globalLogger.Info($"filePath = {filePath}");
 #endif
 
             var baseTempPath = Path.Combine(Directory.GetCurrentDirectory(), "Temp");
@@ -214,7 +214,7 @@ namespace SymOntoClay.CLI
             }
 
 #if DEBUG
-            _globalLogger.Info($"baseTempPath = {baseTempPath}");
+            //_globalLogger.Info($"baseTempPath = {baseTempPath}");
 #endif
 
             var serializationSettings = new SerializationToImageSettings();
@@ -223,7 +223,7 @@ namespace SymOntoClay.CLI
             serializationSettings.ResumeAfterSerialization = true;
 
 #if DEBUG
-            _globalLogger.Info($"serializationSettings = {serializationSettings}");
+            //_globalLogger.Info($"serializationSettings = {serializationSettings}");
 #endif
 
             _world.SaveToImage(serializationSettings);

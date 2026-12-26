@@ -232,19 +232,19 @@ namespace SymOntoClay.CLI
             }
 
 #if DEBUG
-            _globalLogger.Info($"command = {command}");
+            //_globalLogger.Info($"command = {command}");
 #endif
 
             var parts = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
 #if DEBUG
-            _globalLogger.Info($"parts.Length = {parts.Length}");
+            //_globalLogger.Info($"parts.Length = {parts.Length}");
 #endif
 
             var verb = parts[0].ToLowerInvariant();
 
 #if DEBUG
-            _globalLogger.Info($"verb = {verb}");
+            //_globalLogger.Info($"verb = {verb}");
 #endif
 
             switch (verb)
@@ -323,7 +323,7 @@ namespace SymOntoClay.CLI
         private void CompleteSaveAs(string rawFileName, AppState state, Action<string> pushLog)
         {
 #if DEBUG
-            _globalLogger.Info($"rawFileName = {rawFileName}");
+            //_globalLogger.Info($"rawFileName = {rawFileName}");
 #endif
 
             try
@@ -345,7 +345,7 @@ namespace SymOntoClay.CLI
                     : rawFileName + ".pckg";
 
 #if DEBUG
-                _globalLogger.Info($"fileName = {fileName}");
+                //_globalLogger.Info($"fileName = {fileName}");
 #endif
 
                 pushLog($"[yellow]Saving as[/] {Markup.Escape(fileName)}...");

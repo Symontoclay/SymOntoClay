@@ -43,6 +43,10 @@ namespace SymOntoClay.CLI
 
         public void Run(CliCommand command)
         {
+#if DEBUG
+            _globalLogger.Info($"command = {command}");
+#endif
+
             var state = new AppState(isPaused: 0, commandMode: 0);
        
             const string logFilePath = "console-activity.log";
@@ -60,7 +64,14 @@ namespace SymOntoClay.CLI
                 .Spinner(Spinner.Known.Dots)
                 .Start($"Loading {command.InputFile}...", ctx =>
                 {
-                    CreateWorld(command, _cts, this);
+                    if(IsLoadingFromImage(command))
+                    {
+                        LoadFromImage(command, _cts, this);
+                    }
+                    else
+                    {
+                        CreateWorld(command, _cts, this);
+                    }
                 });
 
             AnsiConsole.Live(BuildLayout(_logs.ToArray(), state, ""))

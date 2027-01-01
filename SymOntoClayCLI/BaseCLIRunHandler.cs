@@ -164,6 +164,11 @@ namespace SymOntoClay.CLI
             _npcLogger = npc.Logger;
         }
 
+        protected void LoadFromImage(CliCommand command, CancellationTokenSource cts, IPlatformLogger platformLogger)
+        {
+            throw new NotImplementedException("C1503052-244F-477F-B6BD-250E4773EEE3");
+        }
+
         protected CancellationTokenSourceContext GetCancellationTokenSourceContext()
         {
             return _cancellationTokenSourceContext;
@@ -377,6 +382,16 @@ namespace SymOntoClay.CLI
             [CallerLineNumber] int sourceLineNumber = 0)
         {
             _npcLogger.Info(messagePointId, message, memberName, sourceFilePath, sourceLineNumber);
+        }
+
+        protected bool IsLoadingFromImage(CliCommand command)
+        {
+            if(!string.IsNullOrEmpty(command.InputFile) && command.InputFile.EndsWith(".pckg"))
+            {
+                return true;
+            }
+
+            return false;
         }
     }
 }

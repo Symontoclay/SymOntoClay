@@ -5,10 +5,14 @@
       "commandLineArgs": "run -nlp",
       "workingDirectory": "../TestSandbox/Source"
     },
+    "Run some img": {
+      "commandName": "Project",
+      "commandLineArgs": "run Img_20261223_333.pckg -nlp",
+      "workingDirectory": "../TestSandbox/Images"
+    },
     "HELP": {
       "commandName": "Project",
-      "commandLineArgs": "help",
-      "workingDirectory": ""
+      "commandLineArgs": "help"
     }
   }
 }
